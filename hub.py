@@ -9,7 +9,7 @@ import time
 import urllib.request
 from flask import Flask, jsonify, render_template, request
 import websockets
-from remote_bt import SmartTvRemoteHandler, MPV_IPC, mpv_cmd
+from remote_bt import SmartTvRemoteHandler, mpv_cmd
 
 try:
     from gpiozero import RotaryEncoder, Button
@@ -19,12 +19,11 @@ except Exception:
 
 app = Flask(__name__)
 CONFIG_PATH = os.path.expanduser("~/car_hub/config.json")
+MPV_SOCK = "/tmp/mpv-socket"
 
 DEFAULT_CONFIG = {
     "video_res": "800x480",
     "video_fps": 30,
-    "video_bitrate": "4M",
-    "turn_screen_off": True,
     "aa_mode": "usb",
     "aa_wifi_ip": "192.168.43.1",
     "master_volume": 85,
@@ -60,7 +59,7 @@ def save_config(cfg):
 CONFIG = load_config()
 
 STATE = {
-    "mode": "dash",        # dash | aa | navi | player | airplay
+    "mode": "dash",        # dash | navi | aa | player | web_app | airplay
     "cursor_idx": 0,
     "s8_connected": False,
     "s8_ip": "",
@@ -83,6 +82,106 @@ STATE = {
 
 s8_ws = None
 s8_loop = None
+
+def get_chromium_bin():
+    for b in ("chromium", "chromium-browser", "google-chrome-stable"):
+        if subprocess.run(["which", b], capture_output=True).returncode == 0:
+            return b
+    return "chromium"
+
+def stop_all_active_apps():
+    # Закрываем только поверх открытые окна (mpv, autoapp, uxplay и доп. окна chromium-app)
+    os.system("pkill -f mpv >/dev/null 2>&1 || true")
+    os.system("pkill -f uxplay >/dev/null 2>&1 || true")
+    os.system("pkill -f autoapp >/dev/null 2>&1 || true")
+    # Убиваем процессы chromium, запущенные с нашим профилем приложения
+    os.system("pkill -f 'user-data-dir=/tmp/carhub_app_profile' >/dev/null 2>&1 || true")
+
+def open_native_web_app(url, mode_name):
+    stop_all_active_apps()
+    STATE["mode"] = mode_name
+    browser = get_chromium_bin()
+    # Запускаем нативное полноэкранное окно Chromium поверх дашборда с отдельным профилем
+    profile_dir = os.path.expanduser("~/car_hub/browser_profile")
+    os.makedirs(profile_dir, exist_ok=True)
+    cmd = (
+        f"DISPLAY=:0 {browser} --kiosk --app='{url}' "
+        f"--user-data-dir='{profile_dir}' "
+        f"--class=CarHubApp --window-size=800,480 --window-position=0,0 "
+        f"--noerrdialogs --disable-infobars --autoplay-policy=no-user-gesture-required "
+        f">/dev/null 2>&1 &"
+    )
+    os.system(cmd)
+
+def play_native_video(url, title="Видеопоток"):
+    url = url.strip()
+    if not url:
+        return
+    stop_all_active_apps()
+    STATE["mode"] = "player"
+    STATE["player_title"] = title
+    CONFIG["last_video_url"] = url
+    save_config(CONFIG)
+
+    if not any(item["url"] == url for item in STATE["video_history"]):
+        STATE["video_history"].insert(0, {"title": title, "url": url})
+        STATE["video_history"] = STATE["video_history"][:10]
+
+    send_to_s8({"type": "command", "action": "PAUSE"})
+
+    if os.path.exists(MPV_SOCK):
+        try:
+            os.remove(MPV_SOCK)
+        except Exception:
+            pass
+
+    max_h = "480" if CONFIG.get("video_res") == "800x480" else "720"
+    ytdl_fmt = f"bestvideo[height<={max_h}]+bestaudio/best[height<={max_h}]/best"
+    cmd = (
+        f"DISPLAY=:0 mpv --fs --ontop --no-border "
+        f"--ytdl-format='{ytdl_fmt}' "
+        f"--input-ipc-server={MPV_SOCK} "
+        f"--cache=yes --demuxer-max-bytes=32M "
+        f"'{url}' >/tmp/mpv_carhub.log 2>&1 &"
+    )
+    os.system(cmd)
+
+def switch_mode(new_mode, sub_opt=None):
+    if new_mode == "dash":
+        stop_all_active_apps()
+        STATE["mode"] = "dash"
+        return
+
+    if new_mode == "navi":
+        # Нативная Яндекс Навигация на самой Pi 3
+        open_native_web_app("https://yandex.ru/maps/?mode=navigator", "navi")
+
+    elif new_mode == "vk_native":
+        # Нативный полноэкранный VK Видео прямо на Pi 3
+        open_native_web_app("https://vk.com/video", "web_app")
+
+    elif new_mode == "movix_native":
+        if CONFIG.get("iptv_playlist_url"):
+            play_native_video(CONFIG["iptv_playlist_url"], "Movix / IPTV Поток")
+        else:
+            open_native_web_app("https://movix.ru", "web_app")
+
+    elif new_mode == "aa":
+        stop_all_active_apps()
+        STATE["mode"] = "aa"
+        aa_type = sub_opt or CONFIG.get("aa_mode", "usb")
+        if aa_type == "wifi":
+            ip = CONFIG.get("aa_wifi_ip") or STATE["s8_ip"] or "192.168.43.1"
+            os.system(f"DISPLAY=:0 autoapp --wifi {ip} >/dev/null 2>&1 &")
+        else:
+            os.system("DISPLAY=:0 autoapp >/dev/null 2>&1 &")
+
+    elif new_mode == "airplay":
+        stop_all_active_apps()
+        STATE["mode"] = "airplay"
+        name = CONFIG.get("airplay_name", "Toyota Noah")
+        fps = CONFIG.get("video_fps", 30)
+        os.system(f"DISPLAY=:0 uxplay -n '{name}' -fs -fps {fps} >/dev/null 2>&1 &")
 
 def push_wled_state():
     ip = CONFIG.get("wled_ip", "").strip()
@@ -132,66 +231,6 @@ def push_wled_preset(ps):
             STATE["wled_status"] = "Нет связи"
     threading.Thread(target=_send, daemon=True).start()
 
-def stop_all_media_processes():
-    os.system("pkill -f scrcpy >/dev/null 2>&1 || true")
-    os.system("pkill -f uxplay >/dev/null 2>&1 || true")
-    os.system("pkill -f autoapp >/dev/null 2>&1 || true")
-    os.system("pkill -f mpv >/dev/null 2>&1 || true")
-
-def play_native_video(url, title="Видеопоток"):
-    url = url.strip()
-    if not url:
-        return
-    stop_all_media_processes()
-    STATE["mode"] = "player"
-    STATE["player_title"] = title
-    CONFIG["last_video_url"] = url
-    save_config(CONFIG)
-    if not any(item["url"] == url for item in STATE["video_history"]):
-        STATE["video_history"].insert(0, {"title": title, "url": url})
-        STATE["video_history"] = STATE["video_history"][:10]
-    # Ставим Яндекс Музыку на паузу перед запуском видео
-    send_to_s8({"type": "command", "action": "PAUSE"})
-    if os.path.exists(MPV_IPC):
-        try:
-            os.remove(MPV_IPC)
-        except Exception:
-            pass
-    # Нативный аппаратно-ускоренный полноэкранный запуск mpv (VK Видео, YouTube, Rutube, IPTV m3u8)
-    ytdl_fmt = "bestvideo[height<=480]+bestaudio/best[height<=480]/best"
-    cmd = (
-        f"DISPLAY=:0 mpv --fs --ontop --no-border "
-        f"--ytdl-format='{ytdl_fmt}' "
-        f"--input-ipc-server={MPV_IPC} "
-        f"--cache=yes --demuxer-max-bytes=32M "
-        f"'{url}' >/tmp/mpv_carhub.log 2>&1 &"
-    )
-    os.system(cmd)
-
-def switch_mode(new_mode, sub_opt=None):
-    STATE["mode"] = new_mode
-    stop_all_media_processes()
-    if new_mode == "aa":
-        aa_type = sub_opt or CONFIG.get("aa_mode", "usb")
-        if aa_type == "wifi":
-            ip = CONFIG.get("aa_wifi_ip") or STATE["s8_ip"] or "192.168.43.1"
-            os.system(f"DISPLAY=:0 autoapp --wifi {ip} >/dev/null 2>&1 &")
-        else:
-            os.system("DISPLAY=:0 autoapp >/dev/null 2>&1 &")
-    elif new_mode == "navi":
-        # Запуск Яндекс Навигатора на S8 + вывод на экран ГУ
-        for pkg in ["ru.yandex.yandexnavi", "ru.yandex.yandexmaps"]:
-            res = subprocess.run(["adb", "shell", "pm", "path", pkg], capture_output=True, text=True)
-            if "package:" in res.stdout:
-                os.system(f"adb shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
-                break
-        scr_flag = "--turn-screen-off" if CONFIG.get("turn_screen_off", True) else ""
-        os.system(f"DISPLAY=:0 scrcpy --fullscreen {scr_flag} --stay-awake --max-size=800 --video-bit-rate=4M --max-fps=30 >/dev/null 2>&1 &")
-    elif new_mode == "airplay":
-        name = CONFIG.get("airplay_name", "Toyota Noah")
-        fps = CONFIG.get("video_fps", 30)
-        os.system(f"DISPLAY=:0 uxplay -n '{name}' -fs -fps {fps} >/dev/null 2>&1 &")
-
 def send_to_s8(payload_dict):
     global s8_ws, s8_loop
     if s8_ws and s8_loop:
@@ -213,18 +252,9 @@ def handle_system_action(act):
         if idx == 0: switch_mode("navi")
         elif idx == 1: switch_mode("aa", "usb")
         elif idx == 2: switch_mode("airplay")
-        elif idx == 3:
-            if CONFIG.get("iptv_playlist_url"):
-                play_native_video(CONFIG["iptv_playlist_url"], "IPTV / Movix Плейлист")
-            elif CONFIG.get("last_video_url"):
-                play_native_video(CONFIG["last_video_url"], "Последнее видео")
-        elif idx == 4:
-            if CONFIG.get("last_video_url"):
-                play_native_video(CONFIG["last_video_url"], "Продолжить просмотр")
-        elif idx == 5:
-            switch_mode("aa", "wifi")
-
-# --- Менеджер проводных (USB / ADB) и беспроводных ADB устройств ---
+        elif idx == 3: switch_mode("vk_native")
+        elif idx == 4: switch_mode("movix_native")
+        elif idx == 5: switch_mode("aa", "wifi")
 
 def refresh_usb_devices():
     devs = []
@@ -246,8 +276,6 @@ def refresh_usb_devices():
     except Exception:
         pass
     STATE["usb_devices"] = devs
-
-# --- Bluetooth менеджер ---
 
 def refresh_bt_devices():
     try:
@@ -277,8 +305,6 @@ def scan_bt_async():
         finally:
             STATE["bt_scanning"] = False
     threading.Thread(target=_run, daemon=True).start()
-
-# --- Wi-Fi менеджер ---
 
 def refresh_wifi_async():
     def _run():
@@ -316,12 +342,15 @@ def udp_discovery_worker():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind(("0.0.0.0", 8766))
+    sock.settimeout(2.0)
     while True:
         try:
             data, addr = sock.recvfrom(1024)
             msg = json.loads(data.decode("utf-8", errors="ignore"))
             if msg.get("app") == "CarLinkRemote" and msg.get("role") == "slave":
                 STATE["s8_ip"] = addr[0]
+        except socket.timeout:
+            continue
         except Exception:
             time.sleep(1)
 
@@ -347,44 +376,54 @@ async def s8_client_loop():
             s8_ws = None
             await asyncio.sleep(3)
 
+def start_async_loop():
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    loop.run_until_complete(s8_client_loop())
+
 def gpio_worker():
     if not HAS_GPIO:
         return
-    rotor = RotaryEncoder(17, 18, max_steps=0)
-    btn = Button(27, pull_up=True, bounce_time=0.05, hold_time=1.2)
-    acc = Button(26, pull_up=True, bounce_time=0.2)
-    
-    def on_rotate():
-        steps = rotor.steps
-        rotor.steps = 0
-        if STATE["mode"] == "aa":
-            os.system(f"DISPLAY=:0 xdotool key {'2' if steps > 0 else '1'} >/dev/null 2>&1 &")
-        elif STATE["mode"] == "player":
-            mpv_cmd(["seek", 15 if steps > 0 else -15])
-        elif STATE["mode"] == "dash":
-            STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 6
+    try:
+        rotor = RotaryEncoder(17, 18, max_steps=0)
+        btn = Button(27, pull_up=True, bounce_time=0.05, hold_time=1.2)
+        acc = Button(26, pull_up=True, bounce_time=0.2)
 
-    def on_click():
-        if STATE["mode"] == "aa":
-            os.system("DISPLAY=:0 xdotool key Return >/dev/null 2>&1 &")
-        elif STATE["mode"] == "player":
-            mpv_cmd(["cycle", "pause"])
-        elif STATE["mode"] == "dash":
-            handle_system_action(f"activate_tile_{STATE['cursor_idx']}")
+        def on_rotate():
+            steps = rotor.steps
+            rotor.steps = 0
+            if STATE["mode"] == "aa":
+                os.system(f"DISPLAY=:0 xdotool key {'2' if steps > 0 else '1'} >/dev/null 2>&1 &")
+            elif STATE["mode"] == "player":
+                mpv_cmd(["seek", 15 if steps > 0 else -15])
+            elif STATE["mode"] == "dash":
+                STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 6
 
-    def on_hold():
-        switch_mode("dash")
+        def on_click():
+            if STATE["mode"] == "aa":
+                os.system("DISPLAY=:0 xdotool key Return >/dev/null 2>&1 &")
+            elif STATE["mode"] == "player":
+                mpv_cmd(["cycle", "pause"])
+            elif STATE["mode"] == "dash":
+                handle_system_action(f"activate_tile_{STATE['cursor_idx']}")
 
-    def on_acc_off():
-        delay = int(CONFIG.get("acc_shutdown_delay", 10))
-        time.sleep(delay)
-        if not acc.is_pressed:
-            os.system("sudo shutdown -h now")
+        def on_hold():
+            switch_mode("dash")
 
-    rotor.when_rotated = on_rotate
-    btn.when_released = on_click
-    btn.when_held = on_hold
-    acc.when_released = on_acc_off
+        def on_acc_off():
+            delay = int(CONFIG.get("acc_shutdown_delay", 10))
+            time.sleep(delay)
+            if not acc.is_pressed:
+                os.system("sudo shutdown -h now")
+
+        rotor.when_rotated = on_rotate
+        btn.when_released = on_click
+        btn.when_held = on_hold
+        acc.when_released = on_acc_off
+        
+        while True: time.sleep(1)
+    except Exception as e:
+        print(f"[GPIO] Error: {e}")
 
 @app.route("/")
 def index():
@@ -397,7 +436,7 @@ def api_state():
 @app.route("/api/mode/<mode_name>", methods=["POST", "GET"])
 def api_mode(mode_name):
     sub = request.args.get("sub")
-    if mode_name in ("dash", "aa", "navi", "player", "airplay"):
+    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay"):
         switch_mode(mode_name, sub)
         return jsonify({"ok": True, "mode": mode_name})
     return jsonify({"ok": False}), 400
@@ -467,7 +506,7 @@ def api_usb_tcpip():
         if ip:
             res = subprocess.run(["adb", "connect", f"{ip}:5555"], capture_output=True, text=True)
             STATE["adb_status"] = res.stdout.strip() or "Подключено"
-            refresh_usb_devices()
+        refresh_usb_devices()
     threading.Thread(target=_enable, daemon=True).start()
     return jsonify({"ok": True})
 
@@ -481,8 +520,7 @@ def api_adb_connect():
             STATE["adb_status"] = res.stdout.strip() or target
             refresh_usb_devices()
         threading.Thread(target=_conn, daemon=True).start()
-        return jsonify({"ok": True})
-    return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
 
 @app.route("/api/bt/scan", methods=["POST"])
 def api_bt_scan():
@@ -499,8 +537,7 @@ def api_bt_pair():
             subprocess.run(["bluetoothctl", "connect", mac], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             refresh_bt_devices()
         threading.Thread(target=_pair, daemon=True).start()
-        return jsonify({"ok": True})
-    return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
 
 @app.route("/api/bt/disconnect", methods=["POST"])
 def api_bt_disconnect():
@@ -508,8 +545,7 @@ def api_bt_disconnect():
     if mac:
         subprocess.run(["bluetoothctl", "disconnect", mac], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         refresh_bt_devices()
-        return jsonify({"ok": True})
-    return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
 
 @app.route("/api/bt/remove", methods=["POST"])
 def api_bt_remove():
@@ -517,8 +553,7 @@ def api_bt_remove():
     if mac:
         subprocess.run(["bluetoothctl", "remove", mac], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         refresh_bt_devices()
-        return jsonify({"ok": True})
-    return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
 
 @app.route("/api/wifi/scan", methods=["POST"])
 def api_wifi_scan():
@@ -537,8 +572,7 @@ def api_wifi_connect():
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             refresh_wifi_async()
         threading.Thread(target=_conn, daemon=True).start()
-        return jsonify({"ok": True})
-    return jsonify({"ok": False}), 400
+    return jsonify({"ok": True})
 
 @app.route("/api/system/<cmd>", methods=["POST", "GET"])
 def api_system(cmd):
@@ -556,14 +590,10 @@ if __name__ == "__main__":
     refresh_wifi_async()
     threading.Thread(target=pi_beacon_worker, daemon=True).start()
     threading.Thread(target=udp_discovery_worker, daemon=True).start()
-    gpio_worker()
-    SmartTvRemoteHandler(STATE, switch_mode, send_to_s8, handle_system_action).start()
+    threading.Thread(target=start_async_loop, daemon=True).start()
+    threading.Thread(target=gpio_worker, daemon=True).start()
     
-    def start_ws():
-        global s8_loop
-        s8_loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(s8_loop)
-        s8_loop.run_until_complete(s8_client_loop())
-        
-    threading.Thread(target=start_ws, daemon=True).start()
+    bt_handler = SmartTvRemoteHandler(STATE, switch_mode, send_to_s8, handle_system_action)
+    bt_handler.start()
+    
     app.run(host="0.0.0.0", port=5000, debug=False)

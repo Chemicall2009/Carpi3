@@ -1,6 +1,6 @@
-import json
 import os
 import socket
+import json
 import threading
 import time
 
@@ -11,14 +11,15 @@ try:
 except ImportError:
     HAS_EVDEV = False
 
-MPV_IPC = "/tmp/mpv_carhub.sock"
+MPV_SOCK = "/tmp/mpv-socket"
 
-def mpv_cmd(command_list):
+def mpv_cmd(cmd_list):
+    """Отправка команды в mpv через unix socket"""
     try:
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        sock.settimeout(0.5)
-        sock.connect(MPV_IPC)
-        sock.sendall((json.dumps({"command": command_list}) + "\n").encode("utf-8"))
+        sock.settimeout(0.3)
+        sock.connect(MPV_SOCK)
+        sock.sendall((json.dumps({"command": cmd_list}) + "\n").encode("utf-8"))
         sock.close()
     except Exception:
         pass
@@ -73,6 +74,7 @@ class SmartTvRemoteHandler:
     def _handle_key(self, code):
         mode = self.state["mode"]
 
+        # Глобальные кнопки пульта
         if code in (ecodes.KEY_HOMEPAGE, ecodes.KEY_MENU):
             self.switch_mode("dash")
             return
@@ -83,7 +85,7 @@ class SmartTvRemoteHandler:
             self.action_cb("vol_down")
             return
 
-        # Нативный видеоплеер (mpv)
+        # Режим 1: Нативный видеоплеер (mpv)
         if mode == "player":
             if code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT, ecodes.KEY_PLAYPAUSE):
                 mpv_cmd(["cycle", "pause"])
@@ -92,14 +94,14 @@ class SmartTvRemoteHandler:
             elif code == ecodes.KEY_LEFT:
                 mpv_cmd(["seek", -15])
             elif code == ecodes.KEY_UP:
-                mpv_cmd(["seek", 60])
+                mpv_cmd(["add", "volume", 5])
             elif code == ecodes.KEY_DOWN:
-                mpv_cmd(["seek", -60])
+                mpv_cmd(["add", "volume", -5])
             elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC, ecodes.KEY_STOPCD):
                 self.switch_mode("dash")
             return
 
-        # Глобальные медиа-кнопки Яндекс Музыки
+        # Медиа-кнопки Яндекс Музыки
         if code == ecodes.KEY_PLAYPAUSE:
             self.send_s8({"type": "command", "action": "PLAY_PAUSE"})
             return
@@ -110,16 +112,17 @@ class SmartTvRemoteHandler:
             self.send_s8({"type": "command", "action": "PREVIOUS"})
             return
 
-        # Дашборд
+        # Навигация по плиткам Дашборда
         if mode == "dash":
+            tiles_count = 6
             if code in (ecodes.KEY_RIGHT, ecodes.KEY_DOWN):
-                self.state["cursor_idx"] = (self.state["cursor_idx"] + 1) % 6
+                self.state["cursor_idx"] = (self.state["cursor_idx"] + 1) % tiles_count
             elif code in (ecodes.KEY_LEFT, ecodes.KEY_UP):
-                self.state["cursor_idx"] = (self.state["cursor_idx"] - 1) % 6
+                self.state["cursor_idx"] = (self.state["cursor_idx"] - 1) % tiles_count
             elif code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT):
                 self.action_cb(f"activate_tile_{self.state['cursor_idx']}")
 
-        # Android Auto
+        # Управление Android Auto (OpenAuto)
         elif mode == "aa":
             if code in (ecodes.KEY_RIGHT, ecodes.KEY_DOWN):
                 self._xdo("2")
