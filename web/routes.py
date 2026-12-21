@@ -163,7 +163,12 @@ def api_system(cmd="update"):
 @api_bp.route("/api/s8/touch", methods=["POST"])
 def api_s8_touch():
     d = request.get_json(silent=True) or {}
-    s8_touch_event(d.get("action", "tap"), d.get("x", 400), d.get("y", 240), d.get("x2", 400), d.get("y2", 240))
+    act = d.get("action") or d.get("type") or "tap"
+    x = d.get("x", d.get("startX", 400))
+    y = d.get("y", d.get("startY", 240))
+    x2 = d.get("x2", d.get("endX", x + d.get("dx", 0)))
+    y2 = d.get("y2", d.get("endY", y + d.get("dy", 0)))
+    s8_touch_event(act, x, y, x2, y2)
     return jsonify({"ok": True})
 
 @api_bp.route("/api/s8/fullscreen", methods=["POST"])

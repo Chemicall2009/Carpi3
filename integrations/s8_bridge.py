@@ -34,7 +34,7 @@ def trigger_alice_with_ducking():
 def _pi_beacon_worker():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    payload = json.dumps({"app": "CarLinkRemote", "role": "pi3_hub", "port": 5000}).encode("utf-8")
+    payload = json.dumps({"app": "CarLinkRemote", "role": "pi3_hub", "host": socket.gethostname(), "port": 5000}).encode("utf-8")
     while True:
         try:
             sock.sendto(payload, ("255.255.255.255", 8767))
