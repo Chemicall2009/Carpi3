@@ -1,7 +1,6 @@
 import os
 import threading
 import time
-import subprocess
 
 try:
     import evdev
@@ -11,15 +10,14 @@ except ImportError:
     HAS_EVDEV = False
 
 class SmartTvRemoteHandler:
-    def __init__(self, state_ref, switch_mode_cb, send_s8_cb):
+    def __init__(self, state_ref, switch_mode_cb, send_s8_cb, action_cb):
         self.state = state_ref
         self.switch_mode = switch_mode_cb
         self.send_s8 = send_s8_cb
-        self.modes = ["dash", "aa", "vid", "airplay"]
+        self.action_cb = action_cb
 
     def start(self):
         if not HAS_EVDEV:
-            print("[BT] evdev not found. Skipping remote handler.")
             return
         threading.Thread(target=self._device_scanner, daemon=True).start()
 
@@ -37,17 +35,20 @@ class SmartTvRemoteHandler:
                             active_any = True
                             if dev.path not in monitored:
                                 monitored.add(dev.path)
-                                print(f"[BT] Listening to: {dev.name}")
                                 threading.Thread(target=self._listen_device, args=(dev,), daemon=True).start()
                 self.state["bt_remote"] = active_any
-            except Exception as e:
+            except Exception:
                 pass
             time.sleep(3)
 
     def _listen_device(self, dev):
         try:
             for event in dev.read_loop():
-                if event.type == ecodes.EV_KEY and event.value == 1:  # Key Down
+                if event.type == ecodes.EV_KEY and event.value == 1:
+                    key_name = ecodes.KEY.get(event.code, f"KEY_{event.code}")
+                    if isinstance(key_name, list):
+                        key_name = key_name[0]
+                    self.state["last_key"] = f"{key_name} (code={event.code})"
                     self._handle_key(event.code)
         except Exception:
             pass
@@ -62,7 +63,7 @@ class SmartTvRemoteHandler:
         mode = self.state["mode"]
 
         # Глобальные кнопки пульта
-        if code == ecodes.KEY_HOMEPAGE or code == ecodes.KEY_MENU:
+        if code in (ecodes.KEY_HOMEPAGE, ecodes.KEY_MENU):
             self.switch_mode("dash")
             return
         if code == ecodes.KEY_PLAYPAUSE:
@@ -75,24 +76,23 @@ class SmartTvRemoteHandler:
             self.send_s8({"type": "command", "action": "PREVIOUS"})
             return
         if code == ecodes.KEY_VOLUMEUP:
-            os.system("pactl set-sink-volume @DEFAULT_SINK@ +5% >/dev/null 2>&1 &")
-            self.send_s8({"type": "command", "action": "VOLUME_UP"})
+            self.action_cb("vol_up")
             return
         if code == ecodes.KEY_VOLUMEDOWN:
-            os.system("pactl set-sink-volume @DEFAULT_SINK@ -5% >/dev/null 2>&1 &")
-            self.send_s8({"type": "command", "action": "VOLUME_DOWN"})
+            self.action_cb("vol_down")
             return
 
-        # Режим 1: Дашборд
+        # Навигация по плиткам Дашборда
         if mode == "dash":
+            tiles_count = 6
             if code in (ecodes.KEY_RIGHT, ecodes.KEY_DOWN):
-                self.state["cursor_idx"] = (self.state["cursor_idx"] + 1) % len(self.modes)
+                self.state["cursor_idx"] = (self.state["cursor_idx"] + 1) % tiles_count
             elif code in (ecodes.KEY_LEFT, ecodes.KEY_UP):
-                self.state["cursor_idx"] = (self.state["cursor_idx"] - 1) % len(self.modes)
+                self.state["cursor_idx"] = (self.state["cursor_idx"] - 1) % tiles_count
             elif code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT):
-                self.switch_mode(self.modes[self.state["cursor_idx"]])
+                self.action_cb(f"activate_tile_{self.state['cursor_idx']}")
 
-        # Режим 2: Android Auto (OpenAuto)
+        # Управление Android Auto (OpenAuto)
         elif mode == "aa":
             if code in (ecodes.KEY_RIGHT, ecodes.KEY_DOWN):
                 self._xdo("2")
@@ -103,17 +103,17 @@ class SmartTvRemoteHandler:
             elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC):
                 self._xdo("Escape")
 
-        # Режим 3: Видео с Galaxy S8
+        # Управление Видео на Galaxy S8
         elif mode == "vid":
             if code == ecodes.KEY_UP:
-                self._adb_key(19)   # DPAD_UP
+                self._adb_key(19)
             elif code == ecodes.KEY_DOWN:
-                self._adb_key(20)   # DPAD_DOWN
+                self._adb_key(20)
             elif code == ecodes.KEY_LEFT:
-                self._adb_key(21)   # DPAD_LEFT
+                self._adb_key(21)
             elif code == ecodes.KEY_RIGHT:
-                self._adb_key(22)   # DPAD_RIGHT
+                self._adb_key(22)
             elif code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT):
-                self._adb_key(66)   # ENTER
+                self._adb_key(66)
             elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC):
-                self._adb_key(4)    # BACK
+                self._adb_key(4)

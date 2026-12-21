@@ -16,15 +16,52 @@ except Exception:
     HAS_GPIO = False
 
 app = Flask(__name__)
+CONFIG_PATH = os.path.expanduser("~/car_hub/config.json")
+
+DEFAULT_CONFIG = {
+    "video_res": "800x480",
+    "video_fps": 30,
+    "video_bitrate": "4M",
+    "turn_screen_off": True,
+    "aa_mode": "usb",
+    "aa_wifi_ip": "192.168.43.1",
+    "aa_wifi_port": 5277,
+    "master_volume": 85,
+    "navi_ducking": 50,
+    "airplay_name": "Toyota Noah",
+    "auto_launch_aa": False
+}
+
+def load_config():
+    if os.path.exists(CONFIG_PATH):
+        try:
+            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+                return {**DEFAULT_CONFIG, **cfg}
+        except Exception:
+            pass
+    return dict(DEFAULT_CONFIG)
+
+def save_config(cfg):
+    try:
+        with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2, ensure_ascii=False)
+    except Exception:
+        pass
+
+CONFIG = load_config()
 
 STATE = {
-    "mode": "dash",        # dash | aa | vid | airplay
+    "mode": "dash",
     "cursor_idx": 0,
     "s8_connected": False,
     "s8_ip": "",
     "bt_remote": False,
-    "media": {"title": "Нет активного трека", "artist": "Откройте Яндекс Музыку", "isPlaying": False},
-    "telemetry": {"batteryPercent": 0, "batteryTempC": 0.0, "volumePercent": 0}
+    "last_key": "Нажмите кнопку...",
+    "media": {"title": "Нет трека", "artist": "Ожидание", "isPlaying": False},
+    "telemetry": {"batteryPercent": 0, "batteryTempC": 0.0, "volumePercent": 0},
+    "obd": {"hv_soc": 64, "hv_volt": 205.2, "ice_temp": 82, "inv_temp": 39, "aux_volt": 14.1},
+    "config": CONFIG
 }
 
 s8_ws = None
@@ -36,29 +73,30 @@ VIDEO_APPS = {
     "youtube": ["com.google.android.youtube"]
 }
 
-def switch_mode(new_mode):
-    if STATE["mode"] == new_mode and new_mode != "vid":
-        return
-    print(f"[MODE] Switching to: {new_mode}")
+def switch_mode(new_mode, sub_opt=None):
     STATE["mode"] = new_mode
-    modes = ["dash", "aa", "vid", "airplay"]
-    if new_mode in modes:
-        STATE["cursor_idx"] = modes.index(new_mode)
-
-    # Останавливаем конфликтующие процессы
-    if new_mode != "vid":
-        os.system("pkill -f scrcpy >/dev/null 2>&1 || true")
-    if new_mode != "airplay":
-        os.system("pkill -f uxplay >/dev/null 2>&1 || true")
+    os.system("pkill -f scrcpy >/dev/null 2>&1 || true")
+    os.system("pkill -f uxplay >/dev/null 2>&1 || true")
     if new_mode != "aa":
         os.system("pkill -f autoapp >/dev/null 2>&1 || true")
 
     if new_mode == "aa":
-        os.system("DISPLAY=:0 autoapp >/dev/null 2>&1 &")
+        aa_type = sub_opt or CONFIG.get("aa_mode", "usb")
+        if aa_type == "wifi":
+            ip = CONFIG.get("aa_wifi_ip") or STATE["s8_ip"] or "192.168.43.1"
+            os.system(f"DISPLAY=:0 autoapp --wifi {ip} >/dev/null 2>&1 &")
+        else:
+            os.system("DISPLAY=:0 autoapp >/dev/null 2>&1 &")
     elif new_mode == "vid":
-        os.system("DISPLAY=:0 scrcpy --fullscreen --turn-screen-off --stay-awake --max-size=800 --video-bit-rate=4M --max-fps=30 >/dev/null 2>&1 &")
+        max_sz = "800" if CONFIG.get("video_res") == "800x480" else "1280"
+        fps = CONFIG.get("video_fps", 30)
+        br = CONFIG.get("video_bitrate", "4M")
+        scr_flag = "--turn-screen-off" if CONFIG.get("turn_screen_off", True) else ""
+        os.system(f"DISPLAY=:0 scrcpy --fullscreen {scr_flag} --stay-awake --max-size={max_sz} --video-bit-rate={br} --max-fps={fps} >/dev/null 2>&1 &")
     elif new_mode == "airplay":
-        os.system("DISPLAY=:0 uxplay -n 'Toyota Noah' -fs -fps 30 >/dev/null 2>&1 &")
+        name = CONFIG.get("airplay_name", "Toyota Noah")
+        fps = CONFIG.get("video_fps", 30)
+        os.system(f"DISPLAY=:0 uxplay -n '{name}' -fs -fps {fps} >/dev/null 2>&1 &")
 
 def launch_video_on_s8(app_key):
     pkgs = VIDEO_APPS.get(app_key, [])
@@ -74,7 +112,29 @@ def send_to_s8(payload_dict):
     if s8_ws and s8_loop:
         asyncio.run_coroutine_threadsafe(s8_ws.send(json.dumps(payload_dict)), s8_loop)
 
-# UDP-маячок самой Pi3 (порт 8767)
+def handle_system_action(act):
+    if act == "vol_up":
+        CONFIG["master_volume"] = min(100, CONFIG["master_volume"] + 5)
+        os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {CONFIG['master_volume']}% >/dev/null 2>&1 &")
+        send_to_s8({"type": "command", "action": "VOLUME_UP"})
+        save_config(CONFIG)
+    elif act == "vol_down":
+        CONFIG["master_volume"] = max(0, CONFIG["master_volume"] - 5)
+        os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {CONFIG['master_volume']}% >/dev/null 2>&1 &")
+        send_to_s8({"type": "command", "action": "VOLUME_DOWN"})
+        save_config(CONFIG)
+    elif act.startswith("activate_tile_"):
+        idx = int(act.split("_")[-1])
+        mapping = ["aa_usb", "aa_wifi", "airplay", "vid_vk", "vid_movix", "vid_yt"]
+        if 0 <= idx < len(mapping):
+            target = mapping[idx]
+            if target == "aa_usb": switch_mode("aa", "usb")
+            elif target == "aa_wifi": switch_mode("aa", "wifi")
+            elif target == "airplay": switch_mode("airplay")
+            elif target == "vid_vk": launch_video_on_s8("vk")
+            elif target == "vid_movix": launch_video_on_s8("movix")
+            elif target == "vid_yt": launch_video_on_s8("youtube")
+
 def pi_beacon_worker():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -86,7 +146,6 @@ def pi_beacon_worker():
             pass
         time.sleep(2.5)
 
-# Поиск Galaxy S8 Slave (порт 8766)
 def udp_discovery_worker():
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -97,13 +156,12 @@ def udp_discovery_worker():
             data, addr = sock.recvfrom(1024)
             msg = json.loads(data.decode("utf-8", errors="ignore"))
             if msg.get("app") == "CarLinkRemote" and msg.get("role") == "slave":
-                if STATE["s8_ip"] != addr[0]:
-                    print(f"[UDP] Found S8 at {addr[0]}")
-                    STATE["s8_ip"] = addr[0]
+                STATE["s8_ip"] = addr[0]
+                if not CONFIG.get("aa_wifi_ip"):
+                    CONFIG["aa_wifi_ip"] = addr[0]
         except socket.timeout:
             continue
-        except Exception as e:
-            print(f"[UDP] Error: {e}")
+        except Exception:
             time.sleep(1)
 
 async def s8_client_loop():
@@ -117,16 +175,12 @@ async def s8_client_loop():
             async with websockets.connect(f"ws://{ip}:8765", ping_interval=10, ping_timeout=5) as ws:
                 s8_ws = ws
                 STATE["s8_connected"] = True
-                print(f"[WS] Connected to S8")
                 async for raw in ws:
-                    try:
-                        data = json.loads(raw)
-                        if data.get("type") == "media_state":
-                            STATE["media"] = data
-                        elif data.get("type") == "telemetry":
-                            STATE["telemetry"] = data
-                    except json.JSONDecodeError:
-                        pass
+                    data = json.loads(raw)
+                    if data.get("type") == "media_state":
+                        STATE["media"] = data
+                    elif data.get("type") == "telemetry":
+                        STATE["telemetry"] = data
         except Exception:
             STATE["s8_connected"] = False
             s8_ws = None
@@ -152,18 +206,16 @@ def gpio_worker():
             if STATE["mode"] == "aa":
                 os.system(f"DISPLAY=:0 xdotool key {'2' if steps > 0 else '1'} >/dev/null 2>&1 &")
             elif STATE["mode"] == "dash":
-                STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 4
+                STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 6
 
         def on_click():
             if STATE["mode"] == "aa":
                 os.system("DISPLAY=:0 xdotool key Return >/dev/null 2>&1 &")
             elif STATE["mode"] == "dash":
-                modes = ["dash", "aa", "vid", "airplay"]
-                switch_mode(modes[STATE["cursor_idx"]])
+                handle_system_action(f"activate_tile_{STATE['cursor_idx']}")
 
         def on_hold():
-            modes = ["dash", "aa", "vid", "airplay"]
-            switch_mode(modes[(modes.index(STATE["mode"]) + 1) % len(modes)])
+            switch_mode("dash")
 
         def on_acc_off():
             time.sleep(10)
@@ -174,12 +226,11 @@ def gpio_worker():
         btn.when_released = on_click
         btn.when_held = on_hold
         acc.when_released = on_acc_off
-        print("[GPIO] Initialized")
         
         while True:
             time.sleep(1)
     except Exception as e:
-        print(f"[GPIO] Init failed: {e}")
+        print(f"[GPIO] Error: {e}")
 
 @app.route("/")
 def index():
@@ -191,8 +242,9 @@ def api_state():
 
 @app.route("/api/mode/<mode_name>", methods=["POST", "GET"])
 def api_mode(mode_name):
+    sub = request.args.get("sub")
     if mode_name in ("dash", "aa", "vid", "airplay"):
-        switch_mode(mode_name)
+        switch_mode(mode_name, sub)
         return jsonify({"ok": True, "mode": mode_name})
     return jsonify({"ok": False}), 400
 
@@ -203,10 +255,41 @@ def api_video(app_key):
         return jsonify({"ok": True, "app": app_key})
     return jsonify({"ok": False}), 400
 
-@app.route("/api/update", methods=["POST", "GET"])
-def api_update():
-    os.system("bash /home/pi/car_hub/scripts/update_from_git.sh >/tmp/carhub_update.log 2>&1 &")
-    return jsonify({"ok": True, "status": "updating"})
+@app.route("/api/media/<cmd>", methods=["POST", "GET"])
+def api_media(cmd):
+    mapping = {"playpause": "PLAY_PAUSE", "next": "NEXT", "prev": "PREVIOUS"}
+    if cmd in mapping:
+        send_to_s8({"type": "command", "action": mapping[cmd]})
+        return jsonify({"ok": True})
+    return jsonify({"ok": False}), 400
+
+@app.route("/api/config", methods=["POST"])
+def api_config():
+    data = request.get_json(silent=True) or {}
+    CONFIG.update(data)
+    STATE["config"] = CONFIG
+    save_config(CONFIG)
+    if "master_volume" in data:
+        os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {CONFIG['master_volume']}% >/dev/null 2>&1 &")
+    return jsonify({"ok": True, "config": CONFIG})
+
+@app.route("/api/config/reset", methods=["POST"])
+def api_config_reset():
+    CONFIG.clear()
+    CONFIG.update(DEFAULT_CONFIG)
+    STATE["config"] = CONFIG
+    save_config(CONFIG)
+    return jsonify({"ok": True, "config": CONFIG})
+
+@app.route("/api/system/<cmd>", methods=["POST", "GET"])
+def api_system(cmd):
+    if cmd == "update":
+        os.system("bash /home/pi/car_hub/scripts/update_from_git.sh >/tmp/carhub_update.log 2>&1 &")
+    elif cmd == "reboot":
+        os.system("sudo reboot &")
+    elif cmd == "shutdown":
+        os.system("sudo shutdown -h now &")
+    return jsonify({"ok": True, "cmd": cmd})
 
 if __name__ == "__main__":
     threading.Thread(target=pi_beacon_worker, daemon=True).start()
@@ -214,7 +297,7 @@ if __name__ == "__main__":
     threading.Thread(target=start_async_loop, daemon=True).start()
     threading.Thread(target=gpio_worker, daemon=True).start()
     
-    bt_handler = SmartTvRemoteHandler(STATE, switch_mode, send_to_s8)
+    bt_handler = SmartTvRemoteHandler(STATE, switch_mode, send_to_s8, handle_system_action)
     bt_handler.start()
     
     app.run(host="0.0.0.0", port=5000, debug=False)
