@@ -3,8 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <title>CarLink Remote</title>
-<link rel="stylesheet" href="/static/css/themes.css">
-<link rel="stylesheet" href="/static/css/base.css">
+
+<style>
+/* 1. Obsidian Carbon */
+:root, [data-theme="obsidian"] {
+  --bg: #090b10; --surface: #121620; --surface-2: #181d2a; --border: #252c3d;
+  --accent: #38bdf8; --accent-fg: #061018; --accent-soft: rgba(56, 189, 248, 0.16);
+  --text: #f8fafc; --muted: #94a3b8; --good: #22c55e; --warn: #f59e0b;
+}
+/* 2. Nordic Daylight */
+[data-theme="nordic"] {
+  --bg: #eef2f6; --surface: #ffffff; --surface-2: #e2e8f0; --border: #cbd5e1;
+  --accent: #0284c7; --accent-fg: #ffffff; --accent-soft: rgba(2, 132, 199, 0.12);
+  --text: #0f172a; --muted: #475569; --good: #16a34a; --warn: #d97706;
+}
+/* 3. Emerald Hybrid */
+[data-theme="emerald"] {
+  --bg: #050f0d; --surface: #0b1f1b; --surface-2: #112b26; --border: #1d443c;
+  --accent: #10b981; --accent-fg: #03140e; --accent-soft: rgba(16, 185, 129, 0.18);
+  --text: #ecfdf5; --muted: #6ee7b7; --good: #34d399; --warn: #fbbf24;
+}
+/* 4. Toyota Amber */
+[data-theme="amber"] {
+  --bg: #0a0806; --surface: #16120e; --surface-2: #211b14; --border: #382d20;
+  --accent: #f59e0b; --accent-fg: #0a0806; --accent-soft: rgba(245, 158, 11, 0.18);
+  --text: #fffbeb; --muted: #fcd34d; --good: #22c55e; --warn: #ef4444;
+}
+/* 5. Violet Lounge */
+[data-theme="violet"] {
+  --bg: #0b0714; --surface: #150e26; --surface-2: #1f1538; --border: #362461;
+  --accent: #a855f7; --accent-fg: #ffffff; --accent-soft: rgba(168, 85, 247, 0.18);
+  --text: #faf5ff; --muted: #c084fc; --good: #22c55e; --warn: #f59e0b;
+}
+/* 6. Titanium Sport */
+[data-theme="titanium"] {
+  --bg: #0c0d0f; --surface: #16181c; --surface-2: #202329; --border: #32363f;
+  --accent: #f43f5e; --accent-fg: #ffffff; --accent-soft: rgba(244, 63, 94, 0.18);
+  --text: #f4f4f5; --muted: #a1a1aa; --good: #22c55e; --warn: #f59e0b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+body {
+  width: 1280px; height: 720px; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: 'DejaVu Sans', -apple-system, sans-serif;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 12px 16px; transition: background 0.2s, color 0.2s;
+}
+
+/* Верхний статус-бар DriveOS HD */
+.top-bar {
+  height: 46px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 13px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center;
+}
+.top-left, .top-right { display: flex; align-items: center; gap: 12px; }
+.logo { font-size: 16px; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
+.theme-pills { display: flex; gap: 6px; }
+.t-pill {
+  font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 8px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+}
+.t-pill.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.top-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+.stat-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
+.stat-badge.ok { color: var(--good); }
+
+/* Основной Split-Screen экран 1280x720 */
+.split-main {
+  height: 580px; display: grid; grid-template-columns: 780px 1fr; gap: 12px; margin: 8px 0;
+}
+
+.nav-stage {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.nav-header { display: flex; justify-content: space-between; align-items: center; }
+.nav-hero {
+  flex: 1; margin: 14px 0; border-radius: 14px; border: 1px dashed var(--border);
+  background: radial-gradient(circle at center, var(--accent-soft) 0%, transparent 75%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+}
+.launch-btn {
+  background: var(--accent); color: var(--accent-fg); border: none; border-radius: 11px;
+  padding: 12px 22px; font-size: 15px; font-weight: 800; cursor: pointer;
+}
+.nav-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--surface-2); border-radius: 11px; padding: 10px 16px; font-size: 13px;
+}
+
+/* Правая панель виджетов */
+.widget-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.w-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 11px; }
+.w-tab {
+  text-align: center; font-size: 13px; font-weight: 700; padding: 8px 4px; border-radius: 8px;
+  color: var(--muted); cursor: pointer;
+}
+.w-tab.active { background: var(--accent); color: var(--accent-fg); }
+
+.w-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; }
+.w-view { display: none; flex-direction: column; height: 100%; gap: 8px; }
+.w-view.active { display: flex; }
+
+.album-card {
+  display: flex; align-items: center; gap: 14px; background: var(--surface-2);
+  padding: 14px; border-radius: 13px; border: 1px solid var(--border);
+}
+.album-art {
+  width: 64px; height: 64px; border-radius: 11px; background: var(--accent-soft);
+  border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+}
+.player-ctrls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.p-btn {
+  flex: 1; height: 48px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.p-btn.main { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+.hyb-badge {
+  background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 800;
+  padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between;
+}
+.flow-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.f-node { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px 6px; }
+.f-node-t { font-size: 11px; color: var(--muted); font-weight: 700; }
+.f-node-v { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+.diag-ok {
+  background: rgba(34, 197, 94, 0.14); color: var(--good); border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;
+}
+.diag-list { display: flex; flex-direction: column; gap: 8px; }
+.d-row {
+  display: flex; justify-content: space-between; font-size: 13px; padding: 10px 12px;
+  background: var(--surface-2); border-radius: 9px;
+}
+
+/* Нижний док-бар DriveOS HD */
+.bottom-dock {
+  height: 54px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center;
+}
+.vol-box { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+.v-btn {
+  width: 36px; height: 36px; border-radius: 9px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--text); font-weight: 800; font-size: 15px; cursor: pointer;
+}
+.dock-nav { display: flex; gap: 8px; }
+.dn-btn {
+  padding: 8px 16px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.dn-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.remote-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+/* Полнофункциональный экран настроек DriveOS HD */
+.settings-overlay {
+  display: none; height: 580px; margin: 8px 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px 18px; flex-direction: column; gap: 10px;
+}
+.s-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.s-tab {
+  padding: 10px 6px; text-align: center; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.s-tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.s-pane {
+  flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
+  padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+}
+.s-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.s-row:last-child { border-bottom: none; }
+.s-lbl { font-size: 14px; font-weight: 700; color: var(--text); }
+.s-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.s-ctrl { display: flex; gap: 8px; align-items: center; }
+.chip {
+  padding: 8px 14px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.chip.on { background: var(--good); color: #050a07; border-color: var(--good); }
+.chip.amber { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.chip.red { background: #ef4444; color: #fff; border-color: #ef4444; }
+.s-inp {
+  background: var(--surface); border: 1px solid var(--border); color: var(--text);
+  padding: 8px 12px; border-radius: 9px; font-size: 13px; width: 210px;
+}
+.list-box { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px;
+}
+.swatch { width: 32px; height: 32px; border-radius: 8px; border: 2px solid #fff3; cursor: pointer; }
+
+</style>
 </head>
 <body data-theme="obsidian">
 <div class="dock">
