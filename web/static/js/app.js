@@ -81,6 +81,23 @@ async function poll() {
     document.getElementById('m-artist').innerText = d.media.artist || 'Яндекс Музыка';
     document.getElementById('lbl-player-title').innerText = d.player_title || 'Нет активного видео';
     document.getElementById('st-cpu').innerText = `CPU: ${d.cpu_temp}°C`;
+      if (d.version) {
+        const vEl = document.getElementById('st-ver');
+        if (vEl) vEl.innerText = d.version.version || 'v2.4';
+        const expVer = document.getElementById('exp-ver');
+        if (expVer) expVer.innerText = d.version.full || 'v2.4';
+      }
+      if (d.git_update) {
+        const msgEl = document.getElementById('git-upd-msg');
+        const btnEl = document.getElementById('btn-git-upd');
+        if (msgEl) msgEl.innerText = d.git_update.message || '';
+        if (btnEl) {
+          btnEl.innerText = d.git_update.status === 'running' ? '⏳ Загрузка...' : '⬇ Git Update';
+          btnEl.classList.toggle('on', d.git_update.status === 'done');
+          btnEl.classList.toggle('red', d.git_update.status === 'error');
+        }
+      }
+
     if (d.obd) {
       document.getElementById('obd-lbl').innerText = d.obd.connected ? 'TOYOTA ZWR80 (OBD2: ОНЛАЙН)' : 'TOYOTA ZWR80 (OBD2: ДЕМО)';
       document.getElementById('obd-soc').innerText = d.obd.hv_soc + '%';

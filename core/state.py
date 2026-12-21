@@ -1,3 +1,4 @@
+from core.version import get_version_info
 import json
 import os
 
@@ -80,5 +81,7 @@ STATE = {
     "wled_status": "Ожидание",
     "player_title": "Нет активного видео",
     "video_history": [],
+    "version": get_version_info(),
+    "git_update": {"status": "idle", "message": "Готово к обновлению"},
     "config": CONFIG
 }

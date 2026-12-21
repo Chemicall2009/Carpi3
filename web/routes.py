@@ -128,10 +128,32 @@ def api_wifi_connect():
     if ssid: connect_wifi_async(ssid, data.get("password", ""))
     return jsonify({"ok": True})
 
+def _run_git_update_worker():
+    import subprocess, sys, threading, time
+    from core.version import BASE_DIR, get_version_info
+    STATE["git_update"] = {"status": "running", "message": "Проверка обновлений GitHub..."}
+    try:
+        subprocess.run(["git", "-C", BASE_DIR, "fetch", "--all"], check=True, capture_output=True, text=True, timeout=20)
+        STATE["git_update"] = {"status": "running", "message": "Загрузка свежих файлов..."}
+        res = subprocess.run(["git", "-C", BASE_DIR, "reset", "--hard", "origin/main"], capture_output=True, text=True, timeout=20)
+        if res.returncode != 0:
+            subprocess.run(["git", "-C", BASE_DIR, "reset", "--hard", "origin/master"], check=True, capture_output=True, text=True, timeout=20)
+        new_ver = get_version_info()
+        STATE["version"] = new_ver
+        STATE["git_update"] = {"status": "done", "message": f"Обновлено до {new_ver['full']}! Перезапуск..."}
+        time.sleep(2.0)
+        os.execv(sys.executable, [sys.executable] + sys.argv)
+    except Exception as e:
+        STATE["git_update"] = {"status": "error", "message": f"Ошибка Git: {str(e)[:45]}"}
+
+@api_bp.route("/api/update", methods=["POST", "GET"])
 @api_bp.route("/api/system/<cmd>", methods=["POST", "GET"])
-def api_system(cmd):
+def api_system(cmd="update"):
+    import threading
     if cmd == "update":
-        os.system("bash /home/pi/car_hub/scripts/update_from_git.sh >/tmp/carhub_update.log 2>&1 &")
+        if STATE["git_update"].get("status") != "running":
+            threading.Thread(target=_run_git_update_worker, daemon=True).start()
+        return jsonify({"ok": True, "git_update": STATE["git_update"]})
     elif cmd == "reboot":
         os.system("sudo reboot &")
     elif cmd == "shutdown":
