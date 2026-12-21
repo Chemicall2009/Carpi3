@@ -119,6 +119,9 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
         return
 
     os.system(f"adb {target} shell input keyevent 224 >/dev/null 2>&1 || true")
+    # Принудительный ландшафтный (горизонтальный) режим на Galaxy S8
+    os.system(f"adb {target} shell settings put system accelerometer_rotation 0 >/dev/null 2>&1 || true")
+    os.system(f"adb {target} shell settings put system user_rotation 1 >/dev/null 2>&1 || true")
 
     launched = False
     for pkg in S8_PACKAGES.get(app_key, []):
@@ -137,7 +140,7 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     cmd = (
         f"DISPLAY=:0 scrcpy {target} --window-title='CarLinkS8' --window-borderless --always-on-top "
         f"--window-x=16 --window-y=68 --window-width=780 --window-height=580 "
-        f"--turn-screen-off --stay-awake --max-size=1280 --video-bit-rate=6M --max-fps={fps} "
+        f"--turn-screen-off --stay-awake --lock-video-orientation=1 --max-size=1280 --video-bit-rate=6M --max-fps={fps} "
         f">/tmp/scrcpy_carhub.log 2>&1 &"
     )
     os.system(cmd)
