@@ -184,3 +184,12 @@ def switch_mode(new_mode, sub_opt=None):
         name = CONFIG.get("airplay_name", "Toyota Noah")
         fps = CONFIG.get("video_fps", 30)
         os.system(f"DISPLAY=:0 uxplay -n '{name}' -fs -fps {fps} >/dev/null 2>&1 &")
+
+def toggle_fullscreen_dock():
+    # Переключает окно S8 между режимом с левым док-баром (734x480) и полным экраном (800x480)
+    is_fs = STATE.get("s8_fullscreen", False)
+    STATE["s8_fullscreen"] = not is_fs
+    if STATE["s8_fullscreen"]:
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,0,0,800,480 >/dev/null 2>&1 &")
+    else:
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,66,0,734,480 >/dev/null 2>&1 &")

@@ -112,13 +112,17 @@ async function poll() {
 
     document.getElementById('m-title').innerText = d.media.title || 'Нет активного трека';
     document.getElementById('m-artist').innerText = d.media.artist || 'Яндекс Музыка · Galaxy S8';
+    
+    // Анимация эквалайзера
+    const eq = document.getElementById('eq-bars');
+    if (eq) eq.classList.toggle('playing', !!d.media.isPlaying);
+
     document.getElementById('st-cpu').innerText = `CPU: ${d.cpu_temp}°C`;
     
     const s8 = document.getElementById('st-s8'); s8.innerText = d.s8_connected ? 'S8:ОК' : 'S8'; s8.classList.toggle('ok', d.s8_connected);
     const wl = document.getElementById('st-wled'); wl.innerText = 'WLED: ' + (d.wled_status || '--'); wl.classList.toggle('ok', d.wled_status === 'Онлайн');
     
     if (d.obd) {
-      document.getElementById('obd-lbl').innerText = d.obd.connected ? '⚡ HYBRID ZWR80 (OBD2: ОНЛАЙН)' : '⚡ HYBRID ZWR80 (ДЕМО)';
       const soc = Number(d.obd.hv_soc || 64);
       document.getElementById('obd-soc').innerText = Math.round(soc) + '%';
       const activeSegs = Math.max(1, Math.min(8, Math.round((soc / 85) * 8)));
@@ -135,7 +139,6 @@ async function poll() {
         else { fill.style.left = '50%'; fill.style.width = pct + '%'; fill.style.background = '#f43f5e'; }
       }
       document.getElementById('obd-hv-volt').innerText = Math.round(d.obd.hv_volt || 205) + 'V';
-      document.getElementById('obd-hv-temp').innerText = Math.round(d.obd.hv_temp || 26) + '°C';
       document.getElementById('obd-temp').innerText = `${d.obd.ice_temp}°/${d.obd.inv_temp}°`;
       document.getElementById('obd-volt').innerText = d.obd.aux_volt + 'V';
     }

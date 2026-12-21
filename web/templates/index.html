@@ -29,9 +29,17 @@
         <span class="ico">⚙</span><span class="lbl">Опции</span>
       </div>
     </div>
+    
+    <div class="dock-quick">
+      <div class="dq-btn" onclick="mediaCmd('playpause')" title="Пауза/Пуск">⏯</div>
+      <div class="dq-btn" onclick="mediaCmd('alice')" title="Алиса">🎙</div>
+      <div class="dq-btn" onclick="fetch('/api/s8/fullscreen', {method:'POST'})" title="Полный экран">⛶</div>
+    </div>
+
     <div class="dock-status">
       <div class="dot-pill" id="st-s8">S8</div>
       <div class="dot-pill" id="st-wled">WLED</div>
+      <div style="font-size:8px; margin-top:2px;">v2.5</div>
     </div>
   </div>
 
@@ -105,15 +113,19 @@
     </div>
 
     <div class="media-bar">
-      <div class="track-info">
-        <div class="track-name" id="m-title">Нет активного трека</div>
-        <div class="track-art" id="m-artist">Яндекс Музыка · Galaxy S8</div>
+      <div class="media-left">
+        <div class="eq-bars" id="eq-bars">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+        <div class="track-info">
+          <div class="track-name" id="m-title">Нет активного трека</div>
+          <div class="track-art" id="m-artist">Яндекс Музыка · Galaxy S8</div>
+        </div>
       </div>
       <div class="media-btns">
         <button class="m-btn" onclick="mediaCmd('prev')">⏮</button>
         <button class="m-btn play" onclick="mediaCmd('playpause')">⏯</button>
         <button class="m-btn" onclick="mediaCmd('next')">⏭</button>
-        <button class="m-btn" onclick="mediaCmd('alice')">🎙 Алиса</button>
       </div>
     </div>
   </div>
