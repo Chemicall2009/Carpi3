@@ -11,6 +11,7 @@ MPV_IPC = "/tmp/mpv_carhub.sock"
 # Строго Яндекс Навигатор
 S8_PACKAGES = {
     "navi": ["ru.yandex.yandexnavi"],
+    "ymusic": ["ru.yandex.music"],
     "vk_s8": ["com.vk.vkvideo", "com.vkontakte.android"],
     "movix_s8": ["ru.ertelecom.tv", "ru.domru.tv"],
     "yt_s8": ["com.google.android.youtube"]
@@ -212,6 +213,17 @@ def _launch_camera_stream(dev, flip=False, is_front=False):
     os.system(cmd)
     if not is_front:
         threading.Thread(target=_overtake_hud_updater, daemon=True).start()
+
+
+def s8_close_app(app_key):
+    target = _get_s8_adb_target()
+    if not target:
+        return
+    for pkg in S8_PACKAGES.get(app_key, [app_key]):
+        subprocess.run(f"adb {target} shell am force-stop {pkg}", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if app_key in ("navi", "vk_s8", "movix_s8"):
+        stop_all_active_apps()
+        STATE["mode"] = "dash"
 
 def switch_mode(new_mode, sub_opt=None):
     if new_mode == "overtake_cam":

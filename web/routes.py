@@ -1,7 +1,7 @@
 import os
 from flask import Blueprint, jsonify, render_template, request
 from core.state import CONFIG, DEFAULT_CONFIG, STATE, save_config
-from core.media_manager import mpv_cmd, play_native_video, s8_touch_event, switch_mode, toggle_fullscreen_dock
+from core.media_manager import mpv_cmd, play_native_video, s8_close_app, s8_touch_event, switch_mode, toggle_fullscreen_dock
 from hardware.devices_mgr import (
     connect_wifi_async, disconnect_bt, enable_usb_tcpip_async,
     pair_bt_async, refresh_usb_devices, refresh_wifi_async,
@@ -22,7 +22,7 @@ def api_state():
 
 @api_bp.route("/api/mode/<mode_name>", methods=["POST", "GET"])
 def api_mode(mode_name):
-    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay", "overtake_cam", "front_cam"):
+    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay", "overtake_cam", "front_cam", "ymusic"):
         switch_mode(mode_name, request.args.get("sub"))
         return jsonify({"ok": True, "mode": mode_name})
     return jsonify({"ok": False}), 400
@@ -174,4 +174,12 @@ def api_s8_touch():
 @api_bp.route("/api/s8/fullscreen", methods=["POST"])
 def api_s8_fs():
     toggle_fullscreen_dock()
+    return jsonify({"ok": True})
+
+@api_bp.route("/api/s8/app/<action>/<app_key>", methods=["POST"])
+def api_s8_app_ctrl(action, app_key):
+    if action == "open":
+        switch_mode(app_key)
+    elif action == "close":
+        s8_close_app(app_key)
     return jsonify({"ok": True})
