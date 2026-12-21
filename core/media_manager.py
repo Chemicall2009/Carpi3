@@ -66,6 +66,9 @@ def s8_touch_event(action, x=400, y=240, x2=400, y2=240):
         os.system(f"adb {target} shell input keyevent 4 >/dev/null 2>&1 &")
     elif action == "home":
         os.system(f"adb {target} shell input keyevent 3 >/dev/null 2>&1 &")
+    elif action in ("up", "down", "left", "right", "ok", "enter"):
+        kmap = {"up": 19, "down": 20, "left": 21, "right": 22, "ok": 23, "enter": 23}
+        os.system(f"adb {target} shell input keyevent {kmap[action]} >/dev/null 2>&1 &")
 
 def _pin_window_to_dock_area():
     # Оставляем слева 66px для постоянного док-бара Teyes/CarPlay
