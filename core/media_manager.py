@@ -81,7 +81,7 @@ def _launch_camera_stream(dev, flip=False, is_parking=False):
     vf_filters = []
     if flip:
         vf_filters.append("hflip")
-    if is_parking and CONFIG.get("park_cam_lines", True):
+    if is_parking and CONFIG.get("front_cam_lines", True):
         # Парковочные габаритные линии поверх видеопотока
         vf_filters.append(
             "drawbox=x=140:y=360:w=520:h=4:color=red@0.85:t=fill,"
@@ -91,7 +91,7 @@ def _launch_camera_stream(dev, flip=False, is_parking=False):
             "drawbox=x=656:y=200:w=4:h=160:color=yellow@0.8:t=fill"
         )
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
-    osd_title = "ПАРКОВКА · КОНТРОЛЬ ГАБАРИТОВ" if is_parking else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
+    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_parking else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
     cmd = (
         f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
         f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
@@ -114,16 +114,16 @@ def switch_mode(new_mode, sub_opt=None):
         )
         return
 
-    if new_mode == "park_cam":
-        if STATE["mode"] == "park_cam":
+    if new_mode in ("front_cam", "park_cam"):
+        if STATE["mode"] in ("front_cam", "park_cam"):
             switch_mode(STATE.get("prev_mode", "dash"))
             return
         STATE["prev_mode"] = STATE["mode"]
         stop_all_active_apps()
-        STATE["mode"] = "park_cam"
+        STATE["mode"] = "front_cam"
         _launch_camera_stream(
-            CONFIG.get("park_cam_dev", "/dev/video1"),
-            flip=CONFIG.get("park_cam_flip", True),
+            CONFIG.get("front_cam_dev", "/dev/video1"),
+            flip=CONFIG.get("front_cam_flip", False),
             is_parking=True
         )
         return

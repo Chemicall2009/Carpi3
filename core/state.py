@@ -28,9 +28,9 @@ DEFAULT_CONFIG = {
     "last_video_url": "",
     "overtake_cam_dev": "/dev/video0",
     "overtake_cam_flip": False,
-    "park_cam_dev": "/dev/video1",
-    "park_cam_flip": True,
-    "park_cam_lines": True,
+    "front_cam_dev": "/dev/video1",
+    "front_cam_flip": False,
+    "front_cam_lines": True,
     "obd_port": "/dev/rfcomm0"
 }
 

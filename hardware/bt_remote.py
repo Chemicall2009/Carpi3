@@ -68,7 +68,7 @@ class SmartTvRemoteHandler:
         if code == ecodes.KEY_VOLUMEDOWN:
             self.vol_cb(-5)
             return
-        if mode in ("overtake_cam", "park_cam"):
+        if mode in ("overtake_cam", "front_cam"):
             if code in (ecodes.KEY_BACK, ecodes.KEY_ESC, ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT):
                 switch_mode(STATE.get("prev_mode", "dash"))
             return
