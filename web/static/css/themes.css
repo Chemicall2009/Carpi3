@@ -1,107 +1,125 @@
-/* 1. Toyota Amber (Тёплый OLED) */
+/* 1. Toyota Amber (Тёплый приборочный OLED) */
 :root, [data-theme="amber"] {
-  --bg: radial-gradient(circle at top right, #1a1307 0%, #07080c 60%);
-  --header-bg: rgba(13, 15, 23, 0.92);
-  --card-bg: linear-gradient(145deg, #161924 0%, #0c0e15 100%);
-  --panel-bg: #10131c;
-  --border: #262b3d;
+  --bg: radial-gradient(circle at 80% 0%, #241806 0%, #07080c 65%);
+  --bg-pattern: radial-gradient(rgba(245, 184, 46, 0.06) 1px, transparent 0);
+  --bg-size: 20px 20px;
+  --header-bg: rgba(13, 15, 23, 0.94);
+  --card-bg: linear-gradient(145deg, rgba(26, 29, 42, 0.95) 0%, rgba(12, 14, 21, 0.98) 100%);
+  --panel-bg: rgba(16, 19, 28, 0.95);
+  --border: #2b3147;
   --accent: #f5b82e;
   --accent-2: #fb923c;
   --accent-fg: #07080c;
-  --accent-glow: rgba(245, 184, 46, 0.28);
+  --accent-glow: rgba(245, 184, 46, 0.32);
   --tag-bg: rgba(245, 184, 46, 0.16);
   --text: #f8fafc;
   --muted: #94a3b8;
   --radius: 16px;
   --top-stripe: linear-gradient(90deg, #f5b82e, #ea580c);
+  --card-clip: none;
 }
 
-/* 2. Lexus F-Sport (Карбон + Алый Тахометр) */
+/* 2. Lexus F-Sport (Карбон + Спортивные скошенные грани) */
 [data-theme="lexus"] {
-  --bg: radial-gradient(circle at 80% 10%, #240910 0%, #09090b 65%);
-  --header-bg: #111114;
-  --card-bg: linear-gradient(135deg, #1c1c22 0%, #0d0d10 100%);
-  --panel-bg: #131317;
-  --border: #32323b;
+  --bg: radial-gradient(circle at 85% 10%, #2e0914 0%, #08080a 65%);
+  --bg-pattern: repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 8px);
+  --bg-size: 16px 16px;
+  --header-bg: #101014;
+  --card-bg: linear-gradient(135deg, #1d1d24 0%, #0c0c0f 100%);
+  --panel-bg: #121216;
+  --border: #3a3a45;
   --accent: #f43f5e;
   --accent-2: #e2e8f0;
   --accent-fg: #ffffff;
-  --accent-glow: rgba(244, 63, 94, 0.35);
-  --tag-bg: rgba(244, 63, 94, 0.18);
+  --accent-glow: rgba(244, 63, 94, 0.4);
+  --tag-bg: rgba(244, 63, 94, 0.2);
   --text: #ffffff;
   --muted: #a1a1aa;
-  --radius: 8px;
-  --top-stripe: linear-gradient(90deg, #f43f5e, #9f1239, #e2e8f0);
+  --radius: 6px;
+  --top-stripe: linear-gradient(90deg, #f43f5e, #9f1239, #cbd5e1);
+  --card-clip: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
 
-/* 3. Tesla Cyber OS (Стеклянный графит + Ледяной неон) */
+/* 3. Tesla Cyber OS (Стеклянный кокпит + Ледяной неон) */
 [data-theme="tesla"] {
-  --bg: radial-gradient(circle at 20% 0%, #0c2438 0%, #080c12 70%);
-  --header-bg: rgba(15, 23, 36, 0.9);
-  --card-bg: linear-gradient(160deg, #162233 0%, #0d141f 100%);
-  --panel-bg: #101926;
-  --border: #1e324a;
+  --bg: radial-gradient(circle at 20% 0%, #0d2b45 0%, #070b12 72%);
+  --bg-pattern: linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+  --bg-size: 28px 28px;
+  --header-bg: rgba(13, 21, 34, 0.92);
+  --card-bg: linear-gradient(160deg, rgba(22, 35, 54, 0.92) 0%, rgba(12, 19, 31, 0.96) 100%);
+  --panel-bg: rgba(15, 24, 38, 0.94);
+  --border: #203854;
   --accent: #38bdf8;
   --accent-2: #818cf8;
   --accent-fg: #041019;
-  --accent-glow: rgba(56, 189, 248, 0.32);
-  --tag-bg: rgba(56, 189, 248, 0.16);
+  --accent-glow: rgba(56, 189, 248, 0.36);
+  --tag-bg: rgba(56, 189, 248, 0.18);
   --text: #f0f9ff;
   --muted: #7dd3fc;
   --radius: 20px;
   --top-stripe: linear-gradient(90deg, #38bdf8, #818cf8);
+  --card-clip: none;
 }
 
-/* 4. Toyota Hybrid ECO (Изумруд + Поток рекуперации) */
+/* 4. Toyota Hybrid ECO (Изумруд + Энергия Synergy Drive) */
 [data-theme="hybrid"] {
-  --bg: radial-gradient(circle at top left, #062923 0%, #030c0b 65%);
+  --bg: radial-gradient(circle at 15% 15%, #07332b 0%, #030c0b 68%);
+  --bg-pattern: radial-gradient(rgba(16, 185, 129, 0.07) 1.5px, transparent 0);
+  --bg-size: 22px 22px;
   --header-bg: #071916;
-  --card-bg: linear-gradient(145deg, #0d2b26 0%, #061613 100%);
-  --panel-bg: #081e1a;
-  --border: #16443c;
+  --card-bg: linear-gradient(145deg, #0e302a 0%, #061613 100%);
+  --panel-bg: #081f1b;
+  --border: #184d44;
   --accent: #10b981;
   --accent-2: #34d399;
   --accent-fg: #02120d;
-  --accent-glow: rgba(16, 185, 129, 0.32);
-  --tag-bg: rgba(16, 185, 129, 0.18);
+  --accent-glow: rgba(16, 185, 129, 0.36);
+  --tag-bg: rgba(16, 185, 129, 0.2);
   --text: #ecfdf5;
   --muted: #6ee7b7;
   --radius: 16px;
   --top-stripe: linear-gradient(90deg, #10b981, #06b6d4);
+  --card-clip: none;
 }
 
-/* 5. BMW M-Sport (Тёмный кобальт + Триколор M) */
+/* 5. BMW M-Sport (Кобальт + Триколор M) */
 [data-theme="bmw"] {
-  --bg: radial-gradient(circle at 85% 15%, #0c1d42 0%, #050811 65%);
-  --header-bg: #091021;
-  --card-bg: linear-gradient(145deg, #101c38 0%, #080f20 100%);
-  --panel-bg: #0b1429;
-  --border: #1d315c;
+  --bg: radial-gradient(circle at 85% 15%, #0e224d 0%, #050811 65%);
+  --bg-pattern: repeating-linear-gradient(-45deg, rgba(59, 130, 246, 0.03) 0px, rgba(59, 130, 246, 0.03) 3px, transparent 3px, transparent 12px);
+  --bg-size: 20px 20px;
+  --header-bg: #091124;
+  --card-bg: linear-gradient(145deg, #111f40 0%, #080f20 100%);
+  --panel-bg: #0b152b;
+  --border: #203769;
   --accent: #3b82f6;
   --accent-2: #ef4444;
   --accent-fg: #ffffff;
-  --accent-glow: rgba(59, 130, 246, 0.35);
-  --tag-bg: rgba(59, 130, 246, 0.2);
+  --accent-glow: rgba(59, 130, 246, 0.4);
+  --tag-bg: rgba(59, 130, 246, 0.22);
   --text: #eff6ff;
   --muted: #93c5fd;
   --radius: 12px;
   --top-stripe: linear-gradient(90deg, #38bdf8 0%, #1d4ed8 50%, #ef4444 100%);
+  --card-clip: none;
 }
 
-/* 6. Synthwave / Retrowave (Ночной неон + Фуксия) */
+/* 6. Cyber Neon / Synthwave (Лазерная сетка + Фуксия) */
 [data-theme="synth"] {
-  --bg: radial-gradient(circle at 50% 0%, #260d42 0%, #0b0514 70%);
+  --bg: radial-gradient(circle at 50% 0%, #2d0f4d 0%, #0b0514 72%);
+  --bg-pattern: linear-gradient(rgba(232, 121, 249, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+  --bg-size: 24px 24px;
   --header-bg: #140924;
-  --card-bg: linear-gradient(145deg, #1f0e38 0%, #10071f 100%);
+  --card-bg: linear-gradient(145deg, #220f3d 0%, #10071f 100%);
   --panel-bg: #160a29;
-  --border: #3b1d66;
+  --border: #432175;
   --accent: #e879f9;
   --accent-2: #22d3ee;
   --accent-fg: #120422;
-  --accent-glow: rgba(232, 121, 249, 0.35);
-  --tag-bg: rgba(232, 121, 249, 0.18);
+  --accent-glow: rgba(232, 121, 249, 0.4);
+  --tag-bg: rgba(232, 121, 249, 0.2);
   --text: #fdf4ff;
   --muted: #d8b4fe;
   --radius: 14px;
   --top-stripe: linear-gradient(90deg, #22d3ee, #e879f9, #f43f5e);
+  --card-clip: none;
 }
