@@ -7,7 +7,7 @@ CONFIG_PATH = os.path.expanduser("~/car_hub/config.json")
 DEFAULT_CONFIG = {
     "ui_theme": "amber",
     "wled_sync_theme": True,
-    "video_res": "800x480",
+    "video_res": "1280x720",
     "video_fps": 30,
     "aa_mode": "usb",
     "aa_wifi_ip": "192.168.43.1",

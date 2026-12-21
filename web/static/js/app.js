@@ -42,8 +42,7 @@ async function poll() {
     curCfg = d.config || {};
     
     if (curCfg.ui_theme && THEMES.includes(curCfg.ui_theme)) {
-      // Не меняем тему если пользователь не выбрал её явно, но обновляем состояние
-      // document.body.setAttribute('data-theme', curCfg.ui_theme); 
+      // Theme sync handled by setTheme usually, but here we just ensure state
     }
     
     document.getElementById('m-title').innerText = d.media.title || 'Нет активного трека';

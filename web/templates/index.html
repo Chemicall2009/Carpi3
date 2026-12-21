@@ -10,7 +10,7 @@
   <!-- ВЕРХНИЙ СТАТУС-БАР -->
   <header class="top-bar">
     <div class="top-left">
-      <div class="logo">DriveOS · NOAH ZWR80</div>
+      <div class="logo">DriveOS HD · NOAH NSZN-Z66T</div>
       <div class="theme-pills">
         <span class="t-pill active" id="thm-obsidian" onclick="setTheme('obsidian')">Obsidian</span>
         <span class="t-pill" id="thm-nordic" onclick="setTheme('nordic')">Nordic</span>
@@ -32,24 +32,24 @@
     <!-- Левая часть: Окно S8 -->
     <div class="nav-stage">
       <div class="nav-header">
-        <div style="font-size:12px; font-weight:700; color:var(--accent);">ЯНДЕКС НАВИГАТОР · GALAXY S8</div>
+        <div style="font-size:14px; font-weight:700; color:var(--accent);">ЯНДЕКС НАВИГАТОР · GALAXY S8</div>
         <div style="display:flex; gap:6px;">
-          <button class="launch-btn" style="padding:4px 8px; font-size:10px;" onclick="fetch('/api/s8/fullscreen',{method:'POST'})">⛶ Экран</button>
-          <button class="launch-btn" style="padding:4px 8px; font-size:10px; background:var(--surface-2); color:var(--text);" onclick="fetch('/api/mode/dash',{method:'POST'})">✕</button>
+          <button class="launch-btn" style="padding:6px 12px; font-size:12px;" onclick="fetch('/api/s8/fullscreen',{method:'POST'})">⛶ Экран</button>
+          <button class="launch-btn" style="padding:6px 12px; font-size:12px; background:var(--surface-2); color:var(--text);" onclick="fetch('/api/mode/dash',{method:'POST'})">✕</button>
         </div>
       </div>
       
       <div class="nav-hero">
-        <div style="font-size:40px;">🧭</div>
-        <div style="font-size:14px; font-weight:700;">Маршрут и пробки</div>
-        <div style="font-size:11px; color:var(--muted); max-width:300px;">Трансляция экрана S8 + GPS + Голосовая Алиса</div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
+        <div style="font-size:60px;">🧭</div>
+        <div style="font-size:18px; font-weight:700;">Маршрут и пробки</div>
+        <div style="font-size:13px; color:var(--muted); max-width:400px;">Трансляция экрана S8 + GPS + Голосовая Алиса</div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
           <button class="launch-btn" onclick="fetch('/api/mode/navi',{method:'POST'})">Открыть Карту</button>
         </div>
       </div>
 
       <div class="nav-footer">
-        <div id="s8-status-text">Окно вывода Galaxy S8 (456×366)</div>
+        <div id="s8-status-text">Окно вывода Galaxy S8 (HD 780×580)</div>
         <div style="color:var(--muted);">Нажмите «Открыть Карту» или «Видео»</div>
       </div>
     </div>
@@ -69,8 +69,8 @@
           <div class="album-card">
             <div class="album-art">ЯМ</div>
             <div style="overflow:hidden;">
-              <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="m-title">Нет активного трека</div>
-              <div style="font-size:11px; color:var(--muted);" id="m-artist">Яндекс Музыка · Galaxy S8</div>
+              <div style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="m-title">Нет активного трека</div>
+              <div style="font-size:12px; color:var(--muted);" id="m-artist">Яндекс Музыка · Galaxy S8</div>
             </div>
           </div>
           <div class="player-ctrls">
@@ -80,19 +80,19 @@
             <button class="p-btn" onclick="mediaCmd('like')">♥</button>
             <button class="p-btn" onclick="mediaCmd('alice')">🎙 Алиса</button>
           </div>
-          <div style="font-size:10px; color:var(--muted); text-align:center;">Аудиовыход: HDMI / BT A2DP</div>
+          <div style="font-size:11px; color:var(--muted); text-align:center;">Аудиовыход: HDMI / BT A2DP</div>
         </div>
 
         <!-- Виджет 2: Видео -->
         <div class="w-view" id="wbody-1">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <button class="launch-btn" onclick="fetch('/api/mode/vk_s8',{method:'POST'})">VK Видео (S8)</button>
             <button class="launch-btn" onclick="fetch('/api/mode/movix_s8',{method:'POST'})">Movix ТВ (S8)</button>
             <button class="launch-btn" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">Камера обгона</button>
             <button class="launch-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Передний бампер</button>
           </div>
           <div style="margin-top:auto;">
-             <input type="text" id="inp-vid-url" placeholder="Ссылка MPV..." style="width:100%; padding:6px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:6px; margin-bottom:6px;">
+             <input type="text" id="inp-vid-url" placeholder="Ссылка MPV..." style="width:100%; padding:8px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; margin-bottom:8px;">
              <button class="launch-btn" style="width:100%;" onclick="playCustomUrl()">▶ Запустить поток</button>
           </div>
         </div>
@@ -108,7 +108,7 @@
             <div class="f-node"><div class="f-node-t">ВВБ ВОЛЬТ</div><div class="f-node-v" id="obd-hv-volt">205V</div></div>
             <div class="f-node"><div class="f-node-t">ТОК ВВБ</div><div class="f-node-v" id="obd-curr">-4.5A</div></div>
           </div>
-          <div class="flow-nodes" style="margin-top:6px;">
+          <div class="flow-nodes" style="margin-top:8px;">
              <div class="f-node"><div class="f-node-t">Температура ВВБ</div><div class="f-node-v" id="obd-hv-temp">26°C</div></div>
              <div class="f-node"><div class="f-node-t">Инвертор / Конвертер</div><div class="f-node-v" id="obd-inv">39°C</div></div>
           </div>
@@ -125,9 +125,9 @@
             <div class="d-row"><span>ОЖ ДВС / Инвертор</span><span id="obd-temp">82° / 39°</span></div>
             <div class="d-row"><span>Подсветка дверей WLED</span><span id="st-wled">Активна</span></div>
           </div>
-          <div style="margin-top:auto; display:flex; gap:6px;">
-             <button class="launch-btn" style="flex:1; font-size:11px;" onclick="sysCmd('update')">⬇ Git Update</button>
-             <button class="launch-btn" style="flex:1; font-size:11px; background:#ef4444; color:white;" onclick="sysCmd('reboot')">Рестарт</button>
+          <div style="margin-top:auto; display:flex; gap:8px;">
+             <button class="launch-btn" style="flex:1; font-size:12px;" onclick="sysCmd('update')">⬇ Git Update</button>
+             <button class="launch-btn" style="flex:1; font-size:12px; background:#ef4444; color:white;" onclick="sysCmd('reboot')">Рестарт</button>
           </div>
         </div>
       </div>
