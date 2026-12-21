@@ -1,5 +1,5 @@
 import os
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, Response, jsonify, render_template, request
 from core.state import CONFIG, DEFAULT_CONFIG, STATE, save_config
 from core.media_manager import mpv_cmd, play_native_video, s8_close_app, s8_touch_event, switch_mode, toggle_fullscreen_dock
 from hardware.devices_mgr import (
@@ -183,3 +183,23 @@ def api_s8_app_ctrl(action, app_key):
     elif action == "close":
         s8_close_app(app_key)
     return jsonify({"ok": True})
+
+@api_bp.route("/api/s8/stream.mjpg")
+def api_s8_stream_mjpg():
+    import subprocess, time
+    from core.media_manager import _get_s8_adb_target
+    def gen():
+        while True:
+            target = _get_s8_adb_target()
+            if not target:
+                time.sleep(1.0)
+                continue
+            try:
+                p = subprocess.run(f"adb {target} exec-out screencap -p", shell=True, capture_output=True, timeout=3)
+                if p.returncode == 0 and p.stdout.startswith(b"\x89PNG"):
+                    # Конвертируем PNG в быстрый JPEG через python PIL/ffmpeg если есть, либо отдаём PNG-фрейм
+                    yield (b"--frame\r\nContent-Type: image/png\r\n\r\n" + p.stdout + b"\r\n")
+            except Exception:
+                pass
+            time.sleep(0.25)
+    return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame")
