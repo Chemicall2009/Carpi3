@@ -184,22 +184,19 @@ def api_s8_app_ctrl(action, app_key):
         s8_close_app(app_key)
     return jsonify({"ok": True})
 
-@api_bp.route("/api/s8/stream.mjpg")
-def api_s8_stream_mjpg():
-    import subprocess, time
+@api_bp.route("/api/s8/frame.png")
+def api_s8_frame_png():
+    import subprocess
     from core.media_manager import _get_s8_adb_target
-    def gen():
-        while True:
-            target = _get_s8_adb_target()
-            if not target:
-                time.sleep(1.0)
-                continue
-            try:
-                p = subprocess.run(f"adb {target} exec-out screencap -p", shell=True, capture_output=True, timeout=3)
-                if p.returncode == 0 and p.stdout.startswith(b"\x89PNG"):
-                    # Конвертируем PNG в быстрый JPEG через python PIL/ffmpeg если есть, либо отдаём PNG-фрейм
-                    yield (b"--frame\r\nContent-Type: image/png\r\n\r\n" + p.stdout + b"\r\n")
-            except Exception:
-                pass
-            time.sleep(0.25)
-    return Response(gen(), mimetype="multipart/x-mixed-replace; boundary=frame")
+    target = _get_s8_adb_target()
+    if not target:
+        return ("", 204)
+    try:
+        # Используем screencap -p для получения PNG
+        p = subprocess.run(f"adb {target} exec-out screencap -p", shell=True, capture_output=True, timeout=4)
+        if p.returncode == 0 and p.stdout.startswith(b"\x89PNG"):
+            return Response(p.stdout, mimetype="image/png", headers={"Cache-Control": "no-store"})
+    except Exception:
+        pass
+    return ("", 204)
+

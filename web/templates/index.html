@@ -38,152 +38,164 @@
 
 /* --- BASE LAYOUT --- */
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-body {
+html, body {
   width: 100vw; height: 100vh; overflow: hidden;
   background: var(--bg); color: var(--text);
   font-family: 'DejaVu Sans', -apple-system, sans-serif;
+}
+body {
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 12px 16px; transition: background 0.2s, color 0.2s;
+  padding: 10px 14px; gap: 8px;
 }
+
 .top-bar {
-  height: 46px; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 13px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center;
+  height: 44px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center;
 }
-.top-left, .top-right { display: flex; align-items: center; gap: 12px; }
-.logo { font-size: 16px; font-weight: 800; color: var(--accent); letter-spacing: 0.6px; }
-.theme-pills { display: flex; gap: 6px; }
+.top-left, .top-right { display: flex; align-items: center; gap: 10px; }
+.logo { font-size: 14px; font-weight: 800; color: var(--accent); letter-spacing: 0.5px; white-space: nowrap; }
+.theme-pills { display: flex; gap: 5px; }
 .t-pill {
-  font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 8px;
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 7px;
   background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
 }
 .t-pill.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.top-clock { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
-.stat-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
+.top-clock { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+.stat-badge { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
 .stat-badge.ok { color: var(--good); }
 
-.split-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin: 8px 0; }
-.nav-stage {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+.split-main {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 1.55fr 1fr; gap: 10px;
 }
-.nav-header { display: flex; justify-content: space-between; align-items: center; }
+.nav-stage {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; gap: 8px;
+}
+.nav-header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.nav-banner {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
 .nav-hero {
-  flex: 1; margin: 14px 0; border-radius: 14px; border: 1px dashed var(--border);
+  flex: 1; min-height: 0; border-radius: 12px; border: 1px dashed var(--border);
   background: radial-gradient(circle at center, var(--accent-soft) 0%, transparent 75%);
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+#s8-live-view {
+  display: none; width: 100%; height: 100%; object-fit: contain; background: #000;
 }
 .launch-btn {
-  background: var(--accent); color: var(--accent-fg); border: none; border-radius: 11px;
-  padding: 12px 22px; font-size: 15px; font-weight: 800; cursor: pointer;
+  background: var(--accent); color: var(--accent-fg); border: none; border-radius: 10px;
+  padding: 10px 18px; font-size: 13.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
 }
 .nav-footer {
-  display: flex; justify-content: space-between; align-items: center;
-  background: var(--surface-2); border-radius: 11px; padding: 10px 16px; font-size: 13px;
+  display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+  background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 12px;
 }
 
 .widget-panel {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 0;
 }
-.w-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 11px; }
+.w-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; background: var(--surface-2); padding: 4px; border-radius: 10px; flex-shrink: 0; }
 .w-tab {
-  text-align: center; font-size: 13px; font-weight: 700; padding: 8px 4px; border-radius: 8px;
+  text-align: center; font-size: 12px; font-weight: 700; padding: 7px 4px; border-radius: 7px;
   color: var(--muted); cursor: pointer;
 }
 .w-tab.active { background: var(--accent); color: var(--accent-fg); }
-.w-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; }
+.w-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 10px; min-height: 0; }
 .w-view { display: none; flex-direction: column; height: 100%; gap: 8px; }
 .w-view.active { display: flex; }
 
 .album-card {
-  display: flex; align-items: center; gap: 14px; background: var(--surface-2);
-  padding: 14px; border-radius: 13px; border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px; background: var(--surface-2);
+  padding: 12px; border-radius: 12px; border: 1px solid var(--border);
 }
 .album-art {
-  width: 64px; height: 64px; border-radius: 11px; background: var(--accent-soft);
-  border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+  width: 54px; height: 54px; border-radius: 10px; background: var(--accent-soft); flex-shrink: 0;
+  border: 1px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
 }
-.player-ctrls { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+.player-ctrls { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; }
 .p-btn {
-  flex: 1; height: 48px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
-  color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+  flex: 1; height: 42px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 13.5px; font-weight: 700; cursor: pointer;
 }
 .p-btn.main { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
 .hyb-badge {
-  background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 800;
-  padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between;
+  background: var(--accent-soft); color: var(--accent); font-size: 12.5px; font-weight: 800;
+  padding: 8px 12px; border-radius: 9px; display: flex; justify-content: space-between;
 }
-.flow-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-.f-node { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 12px 6px; }
-.f-node-t { font-size: 11px; color: var(--muted); font-weight: 700; }
-.f-node-v { font-size: 18px; font-weight: 800; color: var(--text); margin-top: 4px; }
+.flow-nodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.f-node { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 4px; }
+.f-node-t { font-size: 10px; color: var(--muted); font-weight: 700; }
+.f-node-v { font-size: 16px; font-weight: 800; color: var(--text); margin-top: 3px; }
 
 .diag-ok {
   background: rgba(34, 197, 94, 0.14); color: var(--good); border: 1px solid rgba(34, 197, 94, 0.35);
-  border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;
+  border-radius: 9px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between;
 }
-.diag-list { display: flex; flex-direction: column; gap: 8px; }
+.diag-list { display: flex; flex-direction: column; gap: 6px; }
 .d-row {
-  display: flex; justify-content: space-between; font-size: 13px; padding: 10px 12px;
-  background: var(--surface-2); border-radius: 9px;
+  display: flex; justify-content: space-between; font-size: 12.5px; padding: 8px 10px;
+  background: var(--surface-2); border-radius: 8px;
 }
 
 .bottom-dock {
-  height: 54px; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 14px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center;
+  height: 48px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
-.vol-box { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+.vol-box { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; flex-shrink: 0; }
 .v-btn {
-  width: 36px; height: 36px; border-radius: 9px; background: var(--surface-2);
-  border: 1px solid var(--border); color: var(--text); font-weight: 800; font-size: 15px; cursor: pointer;
+  width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--text); font-weight: 800; font-size: 14px; cursor: pointer;
 }
-.dock-nav { display: flex; gap: 8px; }
+.dock-nav { display: flex; gap: 6px; flex-wrap: nowrap; overflow: hidden; }
 .dn-btn {
-  padding: 8px 16px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
-  color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+  padding: 7px 12px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .dn-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.remote-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
+.remote-hint { font-size: 11px; color: var(--muted); font-weight: 700; white-space: nowrap; }
 
-/* --- SETTINGS OVERLAY --- */
 .settings-overlay {
-  display: none; flex: 1; min-height: 0; margin: 8px 0;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  padding: 14px 18px; flex-direction: column; gap: 10px;
+  display: none; flex: 1; min-height: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 12px 14px; flex-direction: column; gap: 8px;
 }
-.s-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.s-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; flex-shrink: 0; }
 .s-tab {
-  padding: 10px 6px; text-align: center; background: var(--surface-2); border: 1px solid var(--border);
-  border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+  padding: 8px 4px; text-align: center; background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer;
 }
 .s-tab.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .s-pane {
-  flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
-  padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
+  flex: 1; min-height: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
 }
-.s-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.s-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 10px; }
 .s-row:last-child { border-bottom: none; }
-.s-lbl { font-size: 14px; font-weight: 700; color: var(--text); }
-.s-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-.s-ctrl { display: flex; gap: 8px; align-items: center; }
+.s-lbl { font-size: 13px; font-weight: 700; color: var(--text); }
+.s-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.s-ctrl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .chip {
-  padding: 8px 14px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border);
-  color: var(--text); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  padding: 7px 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
 }
 .chip.on { background: var(--good); color: #050a07; border-color: var(--good); }
 .chip.amber { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .chip.red { background: #ef4444; color: #fff; border-color: #ef4444; }
 .s-inp {
   background: var(--surface); border: 1px solid var(--border); color: var(--text);
-  padding: 8px 12px; border-radius: 9px; font-size: 13px; width: 210px;
+  padding: 7px 10px; border-radius: 8px; font-size: 12.5px; width: 190px;
 }
-.list-box { max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.list-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .list-item {
   display: flex; justify-content: space-between; align-items: center;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px;
 }
-.swatch { width: 32px; height: 32px; border-radius: 8px; border: 2px solid #fff3; cursor: pointer; }
+.swatch { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff3; cursor: pointer; }
 </style>
 </head>
 <body data-theme="obsidian">
@@ -204,7 +216,7 @@ body {
     <div class="top-right">
       <div class="stat-badge" id="st-s8">S8: --</div>
       <div class="stat-badge" id="st-cpu">CPU --°C</div>
-      <div class="top-clock" id="clock">15:40</div>
+      <div class="top-clock" id="clock">16:00</div>
     </div>
   </header>
 
@@ -215,28 +227,29 @@ body {
       <div class="nav-header">
         <div style="font-size:14px; font-weight:700; color:var(--accent);">ЯНДЕКС НАВИГАТОР · GALAXY S8</div>
         <div style="display:flex; gap:6px;">
-          <button class="launch-btn" style="padding:6px 12px; font-size:12px;" onclick="fetch('/api/s8/fullscreen',{method:'POST'})">⛶ Весь экран</button>
+          <button class="launch-btn" style="padding:6px 12px; font-size:12px;" onclick="toggleFullMap()">⛶ Весь экран</button>
           <button class="launch-btn" style="padding:6px 12px; font-size:12px; background:var(--surface-2); color:var(--text);" onclick="stopS8Mirror()">✕ Закрыть</button>
         </div>
       </div>
       
-            <div class="nav-hero" style="position:relative; overflow:hidden; padding:0;">
-        <img id="s8-live-view" src="" style="display:none; width:100%; height:100%; object-fit:contain; background:#000; z-index:2;" />
-        <div id="s8-placeholder" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:16px;">
-          <div style="font-size:15px; font-weight:700;">Окно вывода Galaxy S8 (HD 1280×720)</div>
-          <div style="font-size:13px; color:var(--muted); max-width:460px;">Нажмите «Открыть Навигатор» — живая карта и маршрут появятся прямо в этом окне</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-            <button class="dn-btn" onclick="startS8Mirror('/api/mode/vk_s8')">VK Видео (S8)</button>
-            <button class="dn-btn" onclick="startS8Mirror('/api/mode/movix_s8')">Movix ТВ (S8)</button>
-            <button class="dn-btn" onclick="startS8Mirror('/api/mode/ymusic')">Яндекс Музыка</button>
-            <button class="dn-btn" onclick="startS8Mirror('/api/mode/strelka')">Антирадар</button>
-            <button class="dn-btn" onclick="fetch('/api/mode/airplay',{method:'POST'})">AirPlay</button>
-          </div>
+      <div class="nav-hero" id="s8-container" onclick="onMapClick(event)">
+        <div id="s8-placeholder" style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+          <div style="font-size:60px;">🧭</div>
+          <div style="font-size:18px; font-weight:700;">Яндекс Навигатор</div>
+          <div style="font-size:13px; color:var(--muted); max-width:400px;">Прямой запуск ru.yandex.yandexnavi с Galaxy S8</div>
+          <button class="launch-btn" onclick="startS8Mirror('/api/mode/navi')">Открыть Навигатор</button>
         </div>
+        <img id="s8-live-view" src="" alt="S8 Screen">
       </div>
 
+      <div class="nav-footer" id="nav-banner-box">
+        <div id="adb-banner-stat">Окно вывода Galaxy S8 (HD 1280×720)</div>
+        <div style="color:var(--muted);">Нажмите «Открыть Навигатор» — живая карта появится здесь</div>
+      </div>
+    </div>
+
     <!-- Правая часть: Виджеты -->
-    <div class="widget-panel">
+    <div class="widget-panel" id="right-widgets">
       <div class="w-tabs">
         <div class="w-tab active" id="wtab-0" onclick="openWidget(0)">Музыка</div>
         <div class="w-tab" id="wtab-1" onclick="openWidget(1)">Видео</div>
@@ -261,7 +274,7 @@ body {
             <button class="p-btn" onclick="mediaCmd('like')">♥</button>
             <button class="p-btn" onclick="mediaCmd('alice')">🎙 Алиса</button>
           </div>
-          <div style="font-size:11px; color:var(--muted); text-align:center;">Аудиовыход: HDMI / BT A2DP</div>
+          <div style="font-size:11px; color:var(--muted); text-align:center;">Аудио: HDMI / BT</div>
         </div>
 
         <!-- Виджет 2: Видео -->
@@ -270,7 +283,7 @@ body {
             <button class="launch-btn" onclick="fetch('/api/mode/vk_s8',{method:'POST'})">VK Видео (S8)</button>
             <button class="launch-btn" onclick="fetch('/api/mode/movix_s8',{method:'POST'})">Movix ТВ (S8)</button>
             <button class="launch-btn" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">Камера обгона</button>
-            <button class="launch-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Передний бампер</button>
+            <button class="launch-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Бампер</button>
           </div>
           <div style="margin-top:auto;">
              <input type="text" id="inp-vid-url" placeholder="Ссылка MPV..." style="width:100%; padding:8px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; margin-bottom:8px;">
@@ -281,7 +294,7 @@ body {
         <!-- Виджет 3: Гибрид -->
         <div class="w-view" id="wbody-2">
           <div class="hyb-badge">
-            <span>Гибрид · EV / ZWR80</span>
+            <span>Гибрид · ZWR80</span>
             <span id="obd-soc">64% ВВБ</span>
           </div>
           <div class="flow-nodes">
@@ -291,20 +304,20 @@ body {
           </div>
           <div class="flow-nodes" style="margin-top:8px;">
              <div class="f-node"><div class="f-node-t">Температура ВВБ</div><div class="f-node-v" id="obd-hv-temp">26°C</div></div>
-             <div class="f-node"><div class="f-node-t">Инвертор / Конвертер</div><div class="f-node-v" id="obd-inv">39°C</div></div>
+             <div class="f-node"><div class="f-node-t">Инвертор</div><div class="f-node-v" id="obd-inv">39°C</div></div>
           </div>
         </div>
 
         <!-- Виджет 4: Диагностика -->
         <div class="w-view" id="wbody-3">
           <div class="diag-ok">
-            <span>Системы в норме · OBD-II</span>
+            <span>Системы в норме</span>
             <span>0 DTC</span>
           </div>
           <div class="diag-list">
             <div class="d-row"><span>Бортсеть АКБ 12В</span><span id="obd-volt">14.1 В</span></div>
             <div class="d-row"><span>ОЖ ДВС / Инвертор</span><span id="obd-temp">82° / 39°</span></div>
-            <div class="d-row"><span>Подсветка дверей WLED</span><span id="st-wled">Активна</span></div>
+            <div class="d-row"><span>Подсветка WLED</span><span id="st-wled">Активна</span></div>
           </div>
           <div style="margin-top:auto; display:flex; gap:8px;">
              <button class="launch-btn" style="flex:1; font-size:12px;" onclick="sysCmd('update')">⬇ Git Update</button>
@@ -335,7 +348,7 @@ body {
         </div>
         <div id="dpane-usb" style="display:flex; flex-direction:column; gap:8px; flex:1;">
           <div class="s-row">
-            <div><div class="s-lbl">Подключение Galaxy S8 (ADB для Навигатора и Видео)</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div>
+            <div><div class="s-lbl">Подключение Galaxy S8</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div>
             <div class="s-ctrl">
               <div class="chip" onclick="fetch('/api/usb/refresh',{method:'POST'})">🔄 Обновить</div>
               <div class="chip amber" onclick="fetch('/api/usb/tcpip',{method:'POST'})">USB → Wi-Fi (:5555)</div>
@@ -345,7 +358,7 @@ body {
         </div>
         <div id="dpane-wifi" style="display:none; flex-direction:column; gap:8px; flex:1;">
           <div class="s-row">
-            <div><div class="s-lbl">Сеть Wi-Fi: <span id="wifi-cur">--</span></div><div class="s-sub">Введите пароль и выберите сеть</div></div>
+            <div><div class="s-lbl">Сеть Wi-Fi: <span id="wifi-cur">--</span></div></div>
             <div class="s-ctrl"><div class="chip" onclick="fetch('/api/wifi/scan',{method:'POST'})">🔄 Сканировать</div></div>
           </div>
           <div class="list-box" id="wifi-list"></div>
@@ -353,7 +366,7 @@ body {
         </div>
         <div id="dpane-bt" style="display:none; flex-direction:column; gap:8px; flex:1;">
           <div class="s-row">
-            <div><div class="s-lbl">Сопряжение BT-пульта Smart TV и ELM327 OBD2</div><div class="s-sub">Переведите пульт в режим поиска</div></div>
+            <div><div class="s-lbl">Сопряжение BT-пульта и OBD2</div></div>
             <div class="chip amber" onclick="fetch('/api/bt/scan',{method:'POST'})">🔍 Поиск Bluetooth</div>
           </div>
           <div class="list-box" id="bt-list"></div>
@@ -363,7 +376,7 @@ body {
       <!-- Tab 1: Video -->
       <div id="spane-1" style="display:none; flex-direction:column; gap:8px; height:100%;">
         <div class="s-row">
-          <div><div class="s-lbl">Прямой запуск видеопотока в MPV (1280×720)</div></div>
+          <div><div class="s-lbl">Прямой запуск видеопотока в MPV</div></div>
         </div>
         <div class="s-ctrl">
           <input type="text" id="inp-vid-url-set" placeholder="https://..." class="s-inp" style="flex:1;">
@@ -398,7 +411,7 @@ body {
           <div class="chip" id="thm-titanium" onclick="setTheme('titanium')" style="border-color:#f43f5e; color:#f43f5e;">Titanium</div>
         </div>
         <div class="s-row">
-          <div><div class="s-lbl">Контроллер WLED (подсветка передних дверей)</div></div>
+          <div><div class="s-lbl">Контроллер WLED</div></div>
           <div class="s-ctrl">
             <input type="text" id="inp-wled-ip" placeholder="IP" class="s-inp" onchange="saveCfg({wled_ip:this.value})">
             <div class="chip" id="btn-wled-on" onclick="saveCfg({wled_on:true})">Вкл</div>
@@ -479,7 +492,7 @@ body {
             </div>
           </div>
           <div class="s-row">
-            <div class="s-lbl">Сборка: v2.8 Chemicall2009/Carpi3</div>
+            <div class="s-lbl">Сборка: v2.9 Chemicall2009/Carpi3</div>
             <div class="s-ctrl">
               <div class="chip" id="btn-git-upd-exp" onclick="sysCmd('update')">⬇ Git Update</div>
               <div class="chip red" onclick="sysCmd('reboot')">Перезагрузка</div>
@@ -514,6 +527,8 @@ body {
 
 <script>
 let curCfg = {}, inSettings = false, inputsInit = false;
+let mirrorTimer = null;
+let mapFull = false;
 const THEMES = ['obsidian', 'nordic', 'emerald', 'amber', 'violet', 'titanium'];
 setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }, 1000);
 
@@ -529,7 +544,7 @@ function setTheme(t) {
 
 function goNav() {
   if (inSettings) toggleSettings();
-  fetch('/api/mode/navi', {method:'POST'});
+  startS8Mirror('/api/mode/navi');
 }
 
 function openWidget(idx) {
@@ -604,6 +619,79 @@ function pairBt(mac) { fetch('/api/bt/pair', {method:'POST', headers:{'Content-T
 function disconnectBt(mac) { fetch('/api/bt/disconnect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})}); }
 function removeBt(mac) { fetch('/api/bt/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})}); }
 function connectWifi(ssid) { fetch('/api/wifi/connect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ssid, password: document.getElementById('inp-wifi-pwd').value})}); }
+
+// --- S8 Mirror Logic ---
+function refreshS8Frame() {
+  const img = document.getElementById('s8-live-view');
+  if (!img || img.style.display === 'none') return;
+  
+  const loader = new Image();
+  loader.onload = () => {
+    img.src = loader.src;
+    if (mirrorTimer !== null) {
+      mirrorTimer = setTimeout(refreshS8Frame, 250); // 4 FPS
+    }
+  };
+  loader.onerror = () => {
+    if (mirrorTimer !== null) {
+      mirrorTimer = setTimeout(refreshS8Frame, 800);
+    }
+  };
+  loader.src = '/api/s8/frame.png?t=' + Date.now();
+}
+
+function startS8Mirror(apiUrl) {
+  fetch(apiUrl, {method:'POST'});
+  const img = document.getElementById('s8-live-view');
+  const ph = document.getElementById('s8-placeholder');
+  const banner = document.getElementById('nav-banner-box');
+  if (img && ph) {
+    ph.style.display = 'none';
+    if (banner) banner.style.display = 'none';
+    img.style.display = 'block';
+    if (mirrorTimer) clearTimeout(mirrorTimer);
+    mirrorTimer = 1;
+    refreshS8Frame();
+  }
+}
+
+function stopS8Mirror() {
+  fetch('/api/mode/dash', {method:'POST'});
+  if (mirrorTimer) { clearTimeout(mirrorTimer); mirrorTimer = null; }
+  const img = document.getElementById('s8-live-view');
+  const ph = document.getElementById('s8-placeholder');
+  const banner = document.getElementById('nav-banner-box');
+  if (img && ph) {
+    img.style.display = 'none';
+    img.src = '';
+    ph.style.display = 'flex';
+    if (banner) banner.style.display = 'flex';
+  }
+}
+
+function toggleFullMap() {
+  mapFull = !mapFull;
+  const main = document.getElementById('view-main');
+  const rw = document.getElementById('right-widgets');
+  if (main && rw) {
+    main.style.gridTemplateColumns = mapFull ? '1fr' : '1.55fr 1fr';
+    rw.style.display = mapFull ? 'none' : 'flex';
+  }
+  fetch('/api/s8/fullscreen', {method:'POST'});
+}
+
+function onMapClick(e) {
+  const img = document.getElementById('s8-live-view');
+  if (!img || img.style.display === 'none') return;
+  const rect = img.getBoundingClientRect();
+  const rx = Math.round(((e.clientX - rect.left) / rect.width) * 1280);
+  const ry = Math.round(((e.clientY - rect.top) / rect.height) * 720);
+  fetch('/api/s8/touch', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({action:'tap', x: rx, y: ry})
+  });
+}
 
 async function poll() {
   try {
