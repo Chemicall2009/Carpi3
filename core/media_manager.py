@@ -12,6 +12,7 @@ MPV_IPC = "/tmp/mpv_carhub.sock"
 S8_PACKAGES = {
     "navi": ["ru.yandex.yandexnavi"],
     "ymusic": ["ru.yandex.music"],
+    "strelka": ["air.StrelkaSDFREE", "air.Strelkas", "air.strelkas"],
     "vk_s8": ["com.vk.vkvideo", "com.vkontakte.android"],
     "movix_s8": ["ru.ertelecom.tv", "ru.domru.tv"],
     "yt_s8": ["com.google.android.youtube"]

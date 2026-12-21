@@ -22,7 +22,7 @@ def api_state():
 
 @api_bp.route("/api/mode/<mode_name>", methods=["POST", "GET"])
 def api_mode(mode_name):
-    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay", "overtake_cam", "front_cam", "ymusic"):
+    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay", "overtake_cam", "front_cam", "ymusic", "strelka"):
         switch_mode(mode_name, request.args.get("sub"))
         return jsonify({"ok": True, "mode": mode_name})
     return jsonify({"ok": False}), 400
