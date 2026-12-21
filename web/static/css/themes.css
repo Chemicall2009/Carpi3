@@ -1,0 +1,24 @@
+:root, [data-theme="amber"] {
+  --bg: #07080c; --header-bg: #0d0f17; --card-bg: linear-gradient(145deg, #121520, #0d0f17);
+  --panel-bg: #10131c; --border: #222738; --accent: #f5b82e; --accent-fg: #07080c;
+  --accent-glow: rgba(245, 184, 46, 0.22); --tag-bg: rgba(245, 184, 46, 0.14);
+  --text: #f5f5f7; --muted: #8c92a6; --radius: 16px;
+}
+[data-theme="lexus"] {
+  --bg: #09090b; --header-bg: #121216; --card-bg: linear-gradient(135deg, #18181f 0%, #0e0e12 100%);
+  --panel-bg: #131318; --border: #2c2c35; --accent: #e11d48; --accent-fg: #ffffff;
+  --accent-glow: rgba(225, 29, 72, 0.28); --tag-bg: rgba(225, 29, 72, 0.16);
+  --text: #fafafa; --muted: #a1a1aa; --radius: 10px;
+}
+[data-theme="tesla"] {
+  --bg: #0a0e14; --header-bg: #0f151f; --card-bg: linear-gradient(180deg, #141c28, #0f151f);
+  --panel-bg: #111822; --border: #1e293b; --accent: #38bdf8; --accent-fg: #061018;
+  --accent-glow: rgba(56, 189, 248, 0.25); --tag-bg: rgba(56, 189, 248, 0.15);
+  --text: #f8fafc; --muted: #94a3b8; --radius: 18px;
+}
+[data-theme="hybrid"] {
+  --bg: #040d0c; --header-bg: #081715; --card-bg: linear-gradient(145deg, #0c221f, #071412);
+  --panel-bg: #091a18; --border: #153631; --accent: #10b981; --accent-fg: #03120e;
+  --accent-glow: rgba(16, 185, 129, 0.25); --tag-bg: rgba(16, 185, 129, 0.16);
+  --text: #ecfdf5; --muted: #6ee7b7; --radius: 16px;
+}
