@@ -132,24 +132,46 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     )
     os.system(cmd)
 
+def _overtake_hud_updater():
+    while STATE.get("mode") == "overtake_cam":
+        obd = STATE.get("obd", {})
+        spd = obd.get("speed_kmh", 0)
+        soc = round(obd.get("hv_soc", 64))
+        curr = obd.get("hv_current", 0.0)
+        sign = "+" if curr > 0 else ""
+        ice = obd.get("ice_temp", 82)
+        inv = obd.get("inv_temp", 39)
+        volt = obd.get("aux_volt", 14.1)
+        hud = f"ОБГОН · {spd} км/ч  |  ВВБ: {soc}% ({sign}{curr:.1f}A)  |  ДВС/ИНВ: {ice}°/{inv}°C  |  {volt}V"
+        mpv_cmd(["show-text", hud, 1200])
+        time.sleep(0.6)
+
 def _launch_camera_stream(dev, flip=False, is_front=False):
+    if os.path.exists(MPV_IPC):
+        try:
+            os.remove(MPV_IPC)
+        except Exception:
+            pass
     vf_filters = []
     if flip:
         vf_filters.append("hflip")
     if is_front and CONFIG.get("front_cam_lines", True):
         vf_filters.append(
-            "drawbox=x=120:y=360:w=494:h=4:color=red@0.85:t=fill,"
-            "drawbox=x=160:y=280:w=414:h=3:color=yellow@0.8:t=fill,"
-            "drawbox=x=200:y=200:w=334:h=3:color=green@0.75:t=fill"
+            "drawbox=x=240:y=560:w=800:h=5:color=red@0.85:t=fill,"
+            "drawbox=x=300:y=430:w=680:h=4:color=yellow@0.8:t=fill,"
+            "drawbox=x=360:y=310:w=560:h=4:color=green@0.75:t=fill"
         )
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
-    osd_title = "ПЕРЕДНИЙ БАМПЕР" if is_front else "КАМЕРА ОБГОНА"
+    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_front else "КАМЕРА ОБГОНА · ЗАГРУЗКА ТЕЛЕМЕТРИИ..."
     cmd = (
-        f"DISPLAY=:0 mpv --no-border --ontop --geometry=456x366+12+52 --profile=low-latency --untimed "
-        f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
+        f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
+        f"--input-ipc-server={MPV_IPC} "
+        f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=30 --osd-color='#F59E0B' "
         f"{vf_arg} av://v4l2:{dev} >/dev/null 2>&1 &"
     )
     os.system(cmd)
+    if not is_front:
+        threading.Thread(target=_overtake_hud_updater, daemon=True).start()
 
 def switch_mode(new_mode, sub_opt=None):
     if new_mode == "overtake_cam":

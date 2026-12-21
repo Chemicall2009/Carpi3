@@ -54,6 +54,11 @@ def _obd_loop():
                     if t_ice:
                         STATE["obd"]["ice_temp"] = t_ice[0] - 40
 
+                    # Скорость автомобиля (PID 010D)
+                    spd_b = _parse_hex_bytes(_send_at(ser, "010D", 0.2), "410D")
+                    if spd_b:
+                        STATE["obd"]["speed_kmh"] = spd_b[0]
+
                     # 3. Гибридный ЭБУ Toyota ZWR80 (7E2)
                     _send_at(ser, "ATSH 7E2", 0.15)
                     

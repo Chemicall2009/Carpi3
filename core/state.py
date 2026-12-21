@@ -67,6 +67,7 @@ STATE = {
     "telemetry": {"batteryPercent": 0, "batteryTempC": 0.0, "volumePercent": 0},
     "obd": {
         "connected": False,
+        "speed_kmh": 0,
         "hv_soc": 64.0,
         "hv_volt": 205.2,
         "hv_current": -4.5,
