@@ -22,7 +22,7 @@
   .status-dot.ok { color: #22c55e; border-color: #22c55e55; }
   .gear-btn {
     background: #181c29; border: 1px solid #2a3045; color: #f5f5f7;
-    padding: 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+    padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .gear-btn.active { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
   
@@ -32,7 +32,8 @@
     background: linear-gradient(145deg, #121520, #0d0f17);
     border: 1px solid #222738; border-radius: 16px;
     padding: 13px 15px; height: 112px;
-    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer;
   }
   .tile.selected { border: 2px solid #f5b82e; box-shadow: 0 0 14px #f5b82e33; }
   .tile-top { display: flex; justify-content: space-between; align-items: center; }
@@ -62,7 +63,8 @@
   }
   .m-btn.play { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
 
-  .settings-view { display: none; flex: 1; padding: 10px 18px; flex-direction: column; gap: 8px; }
+  /* Views */
+  .sub-view { display: none; flex: 1; padding: 10px 18px; flex-direction: column; gap: 8px; }
   .settings-tabs { display: flex; gap: 6px; }
   .s-tab {
     flex: 1; padding: 8px 4px; text-align: center; background: #121520; border: 1px solid #222738;
@@ -86,18 +88,19 @@
   .chip.amber { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
   .chip.red { background: #ef4444; color: #fff; border-color: #ef4444; }
   input[type=text], input[type=password] {
-    background: #090b10; border: 1px solid #2a3045; color: #fff; padding: 5px 9px;
-    border-radius: 8px; font-size: 12px; width: 135px;
+    background: #090b10; border: 1px solid #2a3045; color: #fff; padding: 6px 10px;
+    border-radius: 8px; font-size: 12px; width: 100%;
   }
-  .list-box { max-height: 195px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .list-box { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
   .list-item {
     display: flex; justify-content: space-between; align-items: center;
-    background: #141824; border: 1px solid #22283a; border-radius: 10px; padding: 7px 12px;
+    background: #141824; border: 1px solid #22283a; border-radius: 10px; padding: 8px 12px; cursor: pointer;
   }
-  .swatch { width: 28px; height: 28px; border-radius: 8px; border: 2px solid #fff3; cursor: pointer; }
+  .swatch { width: 26px; height: 26px; border-radius: 7px; border: 2px solid #fff3; cursor: pointer; }
 </style>
 </head>
 <body>
+
   <div class="header">
     <div class="header-left">
       <div class="clock" id="clock">12:00</div>
@@ -107,35 +110,37 @@
       <div class="status-dot" id="st-wled">WLED: --</div>
       <div class="status-dot" id="st-s8">S8: Поиск</div>
       <div class="status-dot" id="st-bt">Пульт: Нет</div>
+      <button class="gear-btn" id="btn-devices" onclick="openDevicesTab()">🔌 Устройства</button>
       <button class="gear-btn" id="btn-settings" onclick="toggleSettings()">⚙ Настройки</button>
     </div>
   </div>
 
-  <div id="view-home" class="main-area">
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div class="main-area" id="view-home">
     <div class="tiles-grid">
-      <div class="tile" id="tile-0" onclick="runTile(0)">
-        <div class="tile-top"><div class="tile-tag amber">USB▶</div></div>
-        <div><div class="tile-title">Android Auto</div><div class="tile-sub">Проводной режим (OpenAuto)</div></div>
+      <div class="tile selected" id="tile-0" onclick="runTile(0)">
+        <div class="tile-top"><div class="tile-tag amber">NAVI · S8🧭</div></div>
+        <div><div class="tile-title">Яндекс Навигатор</div><div class="tile-sub">Карты, пробки, камеры и Алиса</div></div>
       </div>
       <div class="tile" id="tile-1" onclick="runTile(1)">
-        <div class="tile-top"><div class="tile-tag amber">WI-FI :5277📶</div></div>
-        <div><div class="tile-title">AA Wireless</div><div class="tile-sub">Беспроводной Head Unit</div></div>
+        <div class="tile-top"><div class="tile-tag amber">USB / WI-FI▶</div></div>
+        <div><div class="tile-title">Android Auto</div><div class="tile-sub">Оболочка OpenAuto (USB/Wi-Fi)</div></div>
       </div>
       <div class="tile" id="tile-2" onclick="runTile(2)">
         <div class="tile-top"><div class="tile-tag green">iOS / MAC📺</div></div>
         <div><div class="tile-title">CarPlay / AirPlay</div><div class="tile-sub">Зеркало iPhone («Toyota Noah»)</div></div>
       </div>
       <div class="tile" id="tile-3" onclick="runTile(3)">
-        <div class="tile-top"><div class="tile-tag">VIDEO S8🎬</div></div>
-        <div><div class="tile-title">VK Видео</div><div class="tile-sub">Фильмы и каналы на экран ГУ</div></div>
+        <div class="tile-top"><div class="tile-tag">NATIVE MPV🎬</div></div>
+        <div><div class="tile-title">Видео и Поиск</div><div class="tile-sub">VK Видео, YouTube, ссылки с телефона</div></div>
       </div>
       <div class="tile" id="tile-4" onclick="runTile(4)">
-        <div class="tile-top"><div class="tile-tag">TV / KINO📡</div></div>
-        <div><div class="tile-title">Movix ТВ</div><div class="tile-sub">Интерактивное ТВ и архив</div></div>
+        <div class="tile-top"><div class="tile-tag">IPTV · M3U📡</div></div>
+        <div><div class="tile-title">ТВ / Movix Плейлист</div><div class="tile-sub">Нативные телеканалы на экран ГУ</div></div>
       </div>
       <div class="tile" id="tile-5" onclick="runTile(5)">
-        <div class="tile-top"><div class="tile-tag">VIDEO S8▶</div></div>
-        <div><div class="tile-title">YouTube</div><div class="tile-sub">Видеопоток с Galaxy S8</div></div>
+        <div class="tile-top"><div class="tile-tag">ПУЛЬТ ПЛЕЕРА⏯</div></div>
+        <div><div class="tile-title">Управление Видео</div><div class="tile-sub">Пауза, перемотка и история</div></div>
       </div>
     </div>
 
@@ -166,19 +171,123 @@
     </div>
   </div>
 
-  <div id="view-settings" class="settings-view">
+  <!-- ВИДЕО ЦЕНТР -->
+  <div id="view-video" class="sub-view">
     <div class="settings-tabs">
-      <div class="s-tab active" id="stab-0" onclick="setTab(0)">Авто и WLED</div>
-      <div class="s-tab" id="stab-1" onclick="setTab(1)">Bluetooth</div>
-      <div class="s-tab" id="stab-2" onclick="setTab(2)">Сеть Wi-Fi</div>
-      <div class="s-tab" id="stab-3" onclick="setTab(3)">Видео и Аудио</div>
-      <div class="s-tab" id="stab-4" onclick="setTab(4)">Expert (1001)</div>
+      <div class="s-tab active" id="vtab-0" onclick="setVideoTab(0)">Поиск и Ссылки</div>
+      <div class="s-tab" id="vtab-1" onclick="setVideoTab(1)">ТВ Каналы (M3U)</div>
+      <div class="s-tab" id="vtab-2" onclick="setVideoTab(2)">Плеер и История</div>
+      <div class="s-tab" id="vtab-3" onclick="closeVideoView()">◀ Назад</div>
     </div>
     <div class="s-content">
-      <!-- Tab 0: Auto/WLED -->
-      <div id="scont-0" style="display:flex; flex-direction:column; gap:8px;">
+      <!-- Tab 0: Search/Links -->
+      <div id="vcont-0" style="display:flex; flex-direction:column; gap:8px;">
         <div class="s-row">
-          <div><div class="s-label">Контроллер WLED (подсветка карт дверей)</div><div class="s-sub">IP-адрес модуля ESP8266/ESP32 в сети автомобиля</div></div>
+          <div><div class="s-label">Запуск нативным плеером Pi 3 (без зеркалирования телефона)</div><div class="s-sub">Вставьте ссылку VK Видео / YouTube или введите название для поиска</div></div>
+        </div>
+        <div class="s-ctrl">
+          <input type="text" id="inp-video-url" placeholder="https://youtube.com/... или 'Lo-Fi Radio'">
+          <div class="chip amber" onclick="playFromInput()">▶ Смотреть</div>
+        </div>
+        <div class="s-label" style="margin-top:10px;">История запусков (нажмите для воспроизведения):</div>
+        <div class="list-box" id="video-history-list"></div>
+      </div>
+
+      <!-- Tab 1: IPTV -->
+      <div id="vcont-1" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Плейлист IPTV (.m3u / .m3u8)</div><div class="s-sub">Укажите ссылку на ваш плейлист каналов</div></div>
+          <div class="s-ctrl">
+            <input type="text" id="inp-m3u-url" placeholder="http://..." onchange="saveCfg({iptv_m3u_url:this.value})">
+            <div class="chip" onclick="parseM3u()">Загрузить</div>
+          </div>
+        </div>
+        <div class="list-box" id="iptv-list">
+          <div style="padding:10px; color:#8c92a6; text-align:center;">Укажите ссылку на .m3u плейлист сверху для загрузки телеканалов...</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Player Control -->
+      <div id="vcont-2" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Сейчас: <span id="lbl-video-now">Ничего не воспроизводится</span></div><div class="s-sub" id="lbl-video-status">Статус: --</div></div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-label">Кнопки BT-пульта Smart TV: ОК = Пауза, Влево/Вправо = ±15 сек, Назад = Стоп</div></div>
+        </div>
+        <div class="s-ctrl" style="justify-content:center; margin-top:20px;">
+          <div class="chip" onclick="mpvCmd('rew')">⏪ -15 сек</div>
+          <div class="chip amber" onclick="mpvCmd('pause')">⏯ Пауза</div>
+          <div class="chip" onclick="mpvCmd('fwd')">⏩ +15 сек</div>
+          <div class="chip red" onclick="mpvCmd('stop')">⏹ Стоп</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН НАСТРОЕК И УСТРОЙСТВ -->
+  <div id="view-settings" class="sub-view">
+    <div class="settings-tabs">
+      <div class="s-tab active" id="stab-0" onclick="setTab(0)">Устройства (USB/Wi-Fi/BT)</div>
+      <div class="s-tab" id="stab-1" onclick="setTab(1)">Авто и WLED</div>
+      <div class="s-tab" id="stab-2" onclick="setTab(2)">Видео и Аудио</div>
+      <div class="s-tab" id="stab-3" onclick="setTab(3)">Expert (1001)</div>
+    </div>
+    
+    <div class="s-content">
+      <!-- Tab 0: Devices Manager -->
+      <div id="scont-0" style="display:flex; flex-direction:column; gap:8px;">
+        <div class="sub-pills" style="display:flex; gap:6px; margin-bottom:8px;">
+          <div class="chip amber" id="dev-sub-usb" onclick="setDevSub('usb')">🔌 Провод (USB / ADB)</div>
+          <div class="chip" id="dev-sub-wifi" onclick="setDevSub('wifi')">📶 Сеть Wi-Fi и IP</div>
+          <div class="chip" id="dev-sub-bt" onclick="setDevSub('bt')">🔵 Bluetooth Сопряжение</div>
+        </div>
+
+        <div id="dev-pane-usb" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-label">Проводное подключение Android (ADB / OpenAuto)</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div>
+            <div class="s-ctrl">
+              <div class="chip" onclick="refreshUsb()">🔄 Обновить USB</div>
+              <div class="chip amber" onclick="usbToWifi()">USB → Wi-Fi (:5555)</div>
+            </div>
+          </div>
+          <div class="list-box" id="usb-list">
+            <div style="padding:10px; color:#8c92a6; text-align:center;">Подключите Galaxy S8 по USB-кабелю или нажмите «Обновить USB»...</div>
+          </div>
+        </div>
+
+        <div id="dev-pane-wifi" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-label">Текущая Wi-Fi сеть: <span id="wifi-cur">--</span></div><div class="s-sub">Введите пароль и выберите сеть из списка</div></div>
+            <div class="s-ctrl">
+              <div class="chip" onclick="scanWifi()">🔄 Сканировать</div>
+            </div>
+          </div>
+          <div class="s-row">
+             <input type="text" id="inp-adb-ip" placeholder="IP для ADB (напр. 192.168.43.1)" style="width:200px;">
+             <div class="chip" onclick="connectAdbIp()">Подключить IP</div>
+          </div>
+          <div class="list-box" id="wifi-list">
+            <div style="padding:10px; color:#8c92a6; text-align:center;">Нажмите «Сканировать» для поиска сетей...</div>
+          </div>
+          <input type="password" id="inp-wifi-pwd" placeholder="Пароль от выбранной сети" style="margin-top:5px;">
+        </div>
+
+        <div id="dev-pane-bt" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-label">Сопряжение BT-пульта Smart TV, OBD2 или смартфона</div><div class="s-sub" id="bt-scan-lbl">Переведите устройство в режим поиска</div></div>
+            <div class="chip amber" onclick="scanBt()">🔍 Поиск Bluetooth</div>
+          </div>
+          <div class="list-box" id="bt-list">
+            <div style="padding:10px; color:#8c92a6; text-align:center;">Нажмите «Поиск Bluetooth» для сканирования...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Auto/WLED -->
+      <div id="scont-1" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Контроллер WLED (подсветка карт передних дверей)</div><div class="s-sub">IP-адрес модуля ESP8266/ESP32 в сети авто</div></div>
           <div class="s-ctrl">
             <input type="text" id="inp-wled-ip" placeholder="192.168.x.x" onchange="saveCfg({wled_ip:this.value})">
             <div class="chip" id="btn-wled-on" onclick="saveCfg({wled_on:true})">Вкл</div>
@@ -186,7 +295,7 @@
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Цвет подсветки передних дверей</div></div>
+          <div><div class="s-label">Цвет подсветки карт дверей</div></div>
           <div class="s-ctrl">
             <div class="swatch" style="background:#f5b82e" onclick="saveCfg({wled_color:'#f5b82e'})"></div>
             <div class="swatch" style="background:#00bcd4" onclick="saveCfg({wled_color:'#00bcd4'})"></div>
@@ -214,56 +323,17 @@
         </div>
       </div>
 
-      <!-- Tab 1: Bluetooth -->
-      <div id="scont-1" style="display:none; flex-direction:column; gap:8px;">
-        <div class="s-row">
-          <div><div class="s-label">Привязка BT-пульта Smart TV и OBD2 адаптера</div></div>
-          <div class="s-ctrl">
-            <div class="chip amber" onclick="scanBt()">🔍 Поиск устройств</div>
-            <span id="bt-scan-lbl" style="font-size:11px; color:#f5b82e;"></span>
-          </div>
-        </div>
-        <div class="list-box" id="bt-list">
-          <div style="padding:10px; color:#8c92a6; text-align:center;">Нажмите «Поиск устройств» для сканирования эфира...</div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Wi-Fi -->
+      <!-- Tab 2: Video/Audio -->
       <div id="scont-2" style="display:none; flex-direction:column; gap:8px;">
         <div class="s-row">
-          <div><div class="s-label">Текущая сеть: <span id="wifi-cur">--</span></div><div class="s-sub">Точка доступа Galaxy S8 или домашний роутер</div></div>
+          <div><div class="s-label">Качество видеопотока (mpv / HDMI)</div></div>
           <div class="s-ctrl">
-            <div class="chip" onclick="scanWifi()">🔄 Обновить сети</div>
-          </div>
-        </div>
-        <div class="list-box" id="wifi-list">
-          <div style="padding:10px; color:#8c92a6; text-align:center;">Загрузка списка сетей...</div>
-        </div>
-        <div class="s-row" style="margin-top:5px;">
-           <input type="password" id="inp-wifi-pwd" placeholder="Пароль для выбранной сети" style="width:200px;">
-        </div>
-      </div>
-
-      <!-- Tab 3: Video/Audio -->
-      <div id="scont-3" style="display:none; flex-direction:column; gap:8px;">
-        <div class="s-row">
-          <div><div class="s-label">Разрешение и FPS (ГУ Toyota Noah)</div><div class="s-sub">800×480 @ 30 FPS — оптимально для штатного HDMI</div></div>
-          <div class="s-ctrl">
-            <div class="chip" id="cfg-res-800" onclick="saveCfg({video_res:'800x480'})">800×480</div>
-            <div class="chip" id="cfg-res-1280" onclick="saveCfg({video_res:'1280x720'})">1280×720</div>
-            <div class="chip" id="cfg-fps-30" onclick="saveCfg({video_fps:30})">30 FPS</div>
-            <div class="chip" id="cfg-fps-60" onclick="saveCfg({video_fps:60})">60 FPS</div>
+            <div class="chip" id="cfg-res-800" onclick="saveCfg({video_res:'800x480'})">480p (Оптимально)</div>
+            <div class="chip" id="cfg-res-1280" onclick="saveCfg({video_res:'1280x720'})">720p HD</div>
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Гасить экран Galaxy S8 в режиме видео</div><div class="s-sub">Защита AMOLED-матрицы от перегрева в бардачке</div></div>
-          <div class="s-ctrl">
-            <div class="chip" id="cfg-scr-on" onclick="saveCfg({turn_screen_off:true})">Вкл</div>
-            <div class="chip" id="cfg-scr-off" onclick="saveCfg({turn_screen_off:false})">Выкл</div>
-          </div>
-        </div>
-        <div class="s-row">
-          <div><div class="s-label">Громкость выхода Raspberry Pi (HDMI)</div></div>
+          <div><div class="s-label">Громкость Raspberry Pi (HDMI)</div></div>
           <div class="s-ctrl">
             <div class="chip" onclick="changeVol(-10)">-10%</div>
             <div class="chip amber" id="lbl-vol">85%</div>
@@ -276,8 +346,8 @@
         </div>
       </div>
 
-      <!-- Tab 4: Expert -->
-      <div id="scont-4" style="display:none; flex-direction:column; gap:8px;">
+      <!-- Tab 3: Expert -->
+      <div id="scont-3" style="display:none; flex-direction:column; gap:8px;">
         <div id="expert-lock">
           <div class="s-row">
             <div class="s-label">Введите инженерный код доступа (по умолчанию: 1001)</div>
@@ -287,17 +357,12 @@
         </div>
         <div id="expert-panel" style="display:none; flex-direction:column; gap:8px;">
           <div class="s-row">
-            <div><div class="s-label">IP Galaxy S8 для Wireless AA (:5277)</div><div class="s-sub">Адрес телефона в режиме точки доступа</div></div>
-            <input type="text" id="inp-aa-ip" placeholder="192.168.43.1" onchange="saveCfg({aa_wifi_ip:this.value})">
-          </div>
-          <div class="s-row">
             <div class="s-label">Обновление прошивки хаба с GitHub</div>
             <div class="chip" onclick="sysCmd('update')">⬇ Обновить из Git</div>
           </div>
           <div class="s-row">
-            <div class="s-label">Сброс настроек и управление питанием Pi 3</div>
+            <div class="s-label">Управление питанием Pi 3</div>
             <div class="s-ctrl">
-              <div class="chip red" onclick="resetCfg()">Сброс</div>
               <div class="chip red" onclick="sysCmd('reboot')">Перезагрузка</div>
               <div class="chip red" onclick="sysCmd('shutdown')">Выключить</div>
             </div>
@@ -308,44 +373,103 @@
   </div>
 
 <script>
-  let inSettings = false;
+  let activeView = 'home'; // home | video | settings
   let curCfg = {};
   let inputsInitialized = false;
   setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }, 1000);
   
   function toggleSettings() {
-    inSettings = !inSettings;
-    document.getElementById('view-home').style.display = inSettings ? 'none' : 'flex';
-    document.getElementById('view-settings').style.display = inSettings ? 'flex' : 'none';
-    document.getElementById('btn-settings').classList.toggle('active', inSettings);
-    document.getElementById('btn-settings').innerText = inSettings ? '◀ Назад' : '⚙ Настройки';
-    if (inSettings) { scanWifi(); }
+    activeView = 'settings';
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-video').style.display = 'none';
+    document.getElementById('view-settings').style.display = 'flex';
+    document.getElementById('btn-settings').classList.add('active');
+    document.getElementById('btn-devices').classList.remove('active');
+    document.getElementById('btn-settings').innerText = '◀ Назад';
+    document.getElementById('btn-settings').onclick = closeSettings;
+    if (!inputsInitialized && curCfg.wled_ip) initInputs();
   }
-  
+
+  function closeSettings() {
+    activeView = 'home';
+    document.getElementById('view-home').style.display = 'flex';
+    document.getElementById('view-settings').style.display = 'none';
+    document.getElementById('btn-settings').classList.remove('active');
+    document.getElementById('btn-settings').innerText = '⚙ Настройки';
+    document.getElementById('btn-settings').onclick = toggleSettings;
+  }
+
+  function openDevicesTab() {
+    toggleSettings();
+    setTab(0);
+  }
+
+  function runTile(idx) {
+    if (idx === 3) {
+      openVideoView();
+      setVideoTab(0);
+    } else if (idx === 4) {
+      openVideoView();
+      setVideoTab(1);
+    } else if (idx === 5) {
+      openVideoView();
+      setVideoTab(2);
+    } else {
+      const actions = [
+        () => fetch('/api/mode/navi_s8', {method:'POST'}),
+        () => fetch('/api/mode/aa?sub=usb', {method:'POST'}),
+        () => fetch('/api/mode/airplay', {method:'POST'})
+      ];
+      if (actions[idx]) actions[idx]();
+    }
+  }
+
+  function openVideoView() {
+    activeView = 'video';
+    document.getElementById('view-home').style.display = 'none';
+    document.getElementById('view-settings').style.display = 'none';
+    document.getElementById('view-video').style.display = 'flex';
+    document.getElementById('btn-settings').classList.remove('active');
+    document.getElementById('btn-devices').classList.remove('active');
+  }
+
+  function closeVideoView() {
+    activeView = 'home';
+    document.getElementById('view-video').style.display = 'none';
+    document.getElementById('view-home').style.display = 'flex';
+  }
+
+  function setVideoTab(idx) {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('vtab-' + i).classList.toggle('active', i === idx);
+      document.getElementById('vcont-' + i).style.display = (i === idx) ? 'flex' : 'none';
+    }
+    if (idx === 0) renderHistory();
+    if (idx === 1) renderIptv();
+  }
+
   function setTab(idx) {
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 4; i++) {
       document.getElementById('stab-' + i).classList.toggle('active', i === idx);
       document.getElementById('scont-' + i).style.display = (i === idx) ? 'flex' : 'none';
     }
-    if (idx === 1) scanBt();
-    if (idx === 2) scanWifi();
+    if (idx === 0) setDevSub('usb');
   }
   
-  function runTile(idx) {
-    const actions = [
-      () => fetch('/api/mode/aa?sub=usb', {method:'POST'}),
-      () => fetch('/api/mode/aa?sub=wifi', {method:'POST'}),
-      () => fetch('/api/mode/airplay', {method:'POST'}),
-      () => fetch('/api/video/vk', {method:'POST'}),
-      () => fetch('/api/video/movix', {method:'POST'}),
-      () => fetch('/api/video/youtube', {method:'POST'})
-    ];
-    if (actions[idx]) actions[idx]();
+  function setDevSub(sub) {
+    ['usb', 'wifi', 'bt'].forEach(k => {
+      document.getElementById('dev-pane-' + k).style.display = (k === sub) ? 'flex' : 'none';
+      document.getElementById('dev-sub-' + k).classList.toggle('amber', k === sub);
+    });
+    if (sub === 'usb') refreshUsb();
+    if (sub === 'wifi') scanWifi();
+    if (sub === 'bt') scanBt();
   }
   
   function mediaCmd(c) { fetch('/api/media/' + c, {method:'POST'}); }
   function sysCmd(c) { fetch('/api/system/' + c, {method:'POST'}); }
   function wledPreset(ps) { fetch('/api/wled/preset/' + ps, {method:'POST'}); }
+  function mpvCmd(c) { fetch('/api/mpv/' + c, {method:'POST'}); }
   function sendToS8(d) { /* Placeholder */ }
   
   function saveCfg(patch) {
@@ -368,9 +492,18 @@
     }
   }
   
+  function refreshUsb() { fetch('/api/usb/refresh', {method:'POST'}); }
+  function usbToWifi() { fetch('/api/usb/tcpip', {method:'POST'}); }
+  function connectAdbIp() {
+    const ip = document.getElementById('inp-adb-ip').value;
+    fetch('/api/adb/connect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ip})});
+  }
   function scanBt() { fetch('/api/bt/scan', {method:'POST'}); }
   function pairBt(mac) {
     fetch('/api/bt/pair', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})});
+  }
+  function disconnectBt(mac) {
+    fetch('/api/bt/disconnect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})});
   }
   function removeBt(mac) {
     fetch('/api/bt/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})});
@@ -381,17 +514,57 @@
     fetch('/api/wifi/connect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ssid, password})});
   }
   
+  function playFromInput() {
+    const val = document.getElementById('inp-video-url').value;
+    if (val) fetch('/api/play_url', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:val})});
+  }
+  
+  function parseM3u() {
+    const url = document.getElementById('inp-m3u-url').value;
+    if (url) {
+      saveCfg({iptv_m3u_url: url});
+      setTimeout(() => fetch('/api/config', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({iptv_m3u_url: url})}), 500);
+    }
+  }
+
+  function initInputs() {
+    document.getElementById('inp-wled-ip').value = curCfg.wled_ip || '';
+    document.getElementById('inp-adb-ip').value = curCfg.aa_wifi_ip || '';
+    document.getElementById('inp-m3u-url').value = curCfg.iptv_m3u_url || '';
+    inputsInitialized = true;
+  }
+  
+  function renderHistory() {
+    const list = document.getElementById('video-history-list');
+    const hist = curCfg.video_history || [];
+    if (hist.length === 0) {
+      list.innerHTML = '<div style="padding:10px; color:#8c92a6; text-align:center;">История пуста</div>';
+      return;
+    }
+    list.innerHTML = hist.map(h => 
+      `<div class="list-item" onclick="playUrl('${h.url}', '${h.title.replace(/'/g, "\\'")}')"> 
+         <div><div style="font-size:13px; font-weight:700;">${h.title}</div></div> 
+         <div class="chip amber">▶ Play</div> 
+       </div>`
+    ).join('');
+  }
+
+  function playUrl(url, title) {
+    fetch('/api/play_url', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, title})});
+  }
+
+  function renderIptv() {
+    const list = document.getElementById('iptv-list');
+    // This will be populated by poll if STATE["iptv_channels"] is available
+  }
+  
   async function poll() {
     try {
       const r = await fetch('/api/state');
       const d = await r.json();
       curCfg = d.config || {};
       
-      if (!inputsInitialized && curCfg.wled_ip) {
-        document.getElementById('inp-wled-ip').value = curCfg.wled_ip || '';
-        document.getElementById('inp-aa-ip').value = curCfg.aa_wifi_ip || '';
-        inputsInitialized = true;
-      }
+      if (!inputsInitialized) initInputs();
       
       document.getElementById('m-title').innerText = d.media.title || 'Нет активного трека';
       document.getElementById('m-artist').innerText = d.media.artist || 'Яндекс Музыка';
@@ -415,13 +588,20 @@
       document.getElementById('lbl-last-key').innerText = d.last_key;
       document.getElementById('lbl-vol').innerText = (curCfg.master_volume || 85) + '%';
       document.getElementById('wifi-cur').innerText = d.wifi_current || '--';
-      document.getElementById('bt-scan-lbl').innerText = d.bt_scanning ? 'Сканирование...' : '';
+      document.getElementById('adb-stat').innerText = 'Статус: ' + (d.adb_status || 'Ожидание');
+      document.getElementById('bt-scan-lbl').innerText = d.bt_scanning ? 'Сканирование эфира (8 сек)...' : 'Переведите устройство в режим сопряжения';
+      
+      // Video Status
+      if (activeView === 'video') {
+        document.getElementById('lbl-video-now').innerText = d.video_now || 'Ничего не воспроизводится';
+        document.getElementById('lbl-video-status').innerText = 'Статус: ' + (d.video_status || '--');
+      }
       
       for (let i = 0; i < 6; i++) {
         document.getElementById('tile-' + i).classList.toggle('selected', d.cursor_idx === i);
       }
       
-      // Состояние кнопок настроек
+      // Settings Buttons State
       document.getElementById('btn-wled-on').classList.toggle('on', curCfg.wled_on === true);
       document.getElementById('btn-wled-off').classList.toggle('on', curCfg.wled_on === false);
       document.getElementById('acc-5').classList.toggle('on', curCfg.acc_shutdown_delay === 5);
@@ -429,30 +609,45 @@
       document.getElementById('acc-30').classList.toggle('on', curCfg.acc_shutdown_delay === 30);
       document.getElementById('cfg-res-800').classList.toggle('on', curCfg.video_res === '800x480');
       document.getElementById('cfg-res-1280').classList.toggle('on', curCfg.video_res === '1280x720');
-      document.getElementById('cfg-fps-30').classList.toggle('on', curCfg.video_fps === 30);
-      document.getElementById('cfg-fps-60').classList.toggle('on', curCfg.video_fps === 60);
-      document.getElementById('cfg-scr-on').classList.toggle('on', curCfg.turn_screen_off === true);
-      document.getElementById('cfg-scr-off').classList.toggle('on', curCfg.turn_screen_off === false);
       
-      // Рендер списка Bluetooth
+      // Lists
+      if (d.usb_devices && d.usb_devices.length > 0) {
+        document.getElementById('usb-list').innerHTML = d.usb_devices.map(u => 
+          `<div class="list-item"> 
+             <div><div style="font-size:13px; font-weight:700;">${u.model} (${u.type})</div><div style="font-size:10px; color:#8c92a6;">${u.serial} · Статус: ${u.status}</div></div> 
+             <span class="chip ${u.status === 'device' ? 'on' : 'amber'}">${u.status === 'device' ? 'Готов' : u.status}</span> 
+           </div>`
+        ).join('');
+      }
+      
       if (d.bt_devices && d.bt_devices.length > 0) {
         document.getElementById('bt-list').innerHTML = d.bt_devices.map(dev => 
           `<div class="list-item"> 
              <div><div style="font-size:13px; font-weight:700;">${dev.name}</div><div style="font-size:10px; color:#8c92a6;">${dev.mac} · ${dev.connected ? 'Подключен' : (dev.paired ? 'Сопряжён' : 'Найден')}</div></div> 
              <div style="display:flex; gap:6px;"> 
-               <button class="chip ${dev.connected ? 'on' : 'amber'}" onclick="pairBt('${dev.mac}')">${dev.connected ? 'Активен' : 'Подключить'}</button> 
+               ${dev.connected 
+                 ? `<button class="chip red" onclick="disconnectBt('${dev.mac}')">Отключить</button>` 
+                 : `<button class="chip amber" onclick="pairBt('${dev.mac}')">Подключить</button>`} 
                ${dev.paired ? `<button class="chip red" onclick="removeBt('${dev.mac}')">✕</button>` : ''} 
              </div> 
            </div>`
         ).join('');
       }
       
-      // Рендер списка Wi-Fi
       if (d.wifi_list && d.wifi_list.length > 0) {
         document.getElementById('wifi-list').innerHTML = d.wifi_list.map(net => 
           `<div class="list-item"> 
              <div><div style="font-size:13px; font-weight:700;">${net.ssid}</div><div style="font-size:10px; color:#8c92a6;">Сигнал: ${net.signal}%</div></div> 
              <button class="chip ${net.active ? 'on' : 'amber'}" onclick="connectWifi('${net.ssid}')">${net.active ? 'Подключено' : 'Подключить'}</button> 
+           </div>`
+        ).join('');
+      }
+
+      if (d.iptv_channels && d.iptv_channels.length > 0) {
+        document.getElementById('iptv-list').innerHTML = d.iptv_channels.map(ch => 
+          `<div class="list-item" onclick="playUrl('${ch.url}', '${ch.title.replace(/'/g, "\\'")}')"> 
+             <div><div style="font-size:13px; font-weight:700;">${ch.title}</div></div> 
+             <div class="chip amber">▶ Play</div> 
            </div>`
         ).join('');
       }

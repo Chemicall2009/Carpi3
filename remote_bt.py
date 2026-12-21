@@ -1,4 +1,6 @@
 import os
+import socket
+import json
 import threading
 import time
 
@@ -8,6 +10,18 @@ try:
     HAS_EVDEV = True
 except ImportError:
     HAS_EVDEV = False
+
+MPV_SOCK = "/tmp/mpv-socket"
+
+def send_mpv_cmd(cmd_list):
+    try:
+        sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        sock.settimeout(0.3)
+        sock.connect(MPV_SOCK)
+        sock.sendall((json.dumps({"command": cmd_list}) + "\n").encode("utf-8"))
+        sock.close()
+    except Exception:
+        pass
 
 class SmartTvRemoteHandler:
     def __init__(self, state_ref, switch_mode_cb, send_s8_cb, action_cb):
@@ -56,9 +70,6 @@ class SmartTvRemoteHandler:
     def _xdo(self, key):
         os.system(f"DISPLAY=:0 xdotool key {key} >/dev/null 2>&1 &")
 
-    def _adb_key(self, keycode):
-        os.system(f"adb shell input keyevent {keycode} >/dev/null 2>&1 &")
-
     def _handle_key(self, code):
         mode = self.state["mode"]
 
@@ -66,6 +77,30 @@ class SmartTvRemoteHandler:
         if code in (ecodes.KEY_HOMEPAGE, ecodes.KEY_MENU):
             self.switch_mode("dash")
             return
+        if code == ecodes.KEY_VOLUMEUP:
+            self.action_cb("vol_up")
+            return
+        if code == ecodes.KEY_VOLUMEDOWN:
+            self.action_cb("vol_down")
+            return
+
+        # Режим 1: Нативный видеоплеер (mpv)
+        if mode == "mpv":
+            if code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT, ecodes.KEY_PLAYPAUSE):
+                send_mpv_cmd(["cycle", "pause"])
+            elif code == ecodes.KEY_RIGHT:
+                send_mpv_cmd(["seek", 15])
+            elif code == ecodes.KEY_LEFT:
+                send_mpv_cmd(["seek", -15])
+            elif code == ecodes.KEY_UP:
+                send_mpv_cmd(["add", "volume", 5])
+            elif code == ecodes.KEY_DOWN:
+                send_mpv_cmd(["add", "volume", -5])
+            elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC, ecodes.KEY_STOPCD):
+                self.switch_mode("dash")
+            return
+
+        # Медиа-кнопки Яндекс Музыки
         if code == ecodes.KEY_PLAYPAUSE:
             self.send_s8({"type": "command", "action": "PLAY_PAUSE"})
             return
@@ -74,12 +109,6 @@ class SmartTvRemoteHandler:
             return
         if code == ecodes.KEY_PREVIOUSSONG:
             self.send_s8({"type": "command", "action": "PREVIOUS"})
-            return
-        if code == ecodes.KEY_VOLUMEUP:
-            self.action_cb("vol_up")
-            return
-        if code == ecodes.KEY_VOLUMEDOWN:
-            self.action_cb("vol_down")
             return
 
         # Навигация по плиткам Дашборда
@@ -102,18 +131,3 @@ class SmartTvRemoteHandler:
                 self._xdo("Return")
             elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC):
                 self._xdo("Escape")
-
-        # Управление Видео на Galaxy S8
-        elif mode == "vid":
-            if code == ecodes.KEY_UP:
-                self._adb_key(19)
-            elif code == ecodes.KEY_DOWN:
-                self._adb_key(20)
-            elif code == ecodes.KEY_LEFT:
-                self._adb_key(21)
-            elif code == ecodes.KEY_RIGHT:
-                self._adb_key(22)
-            elif code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT):
-                self._adb_key(66)
-            elif code in (ecodes.KEY_BACK, ecodes.KEY_ESC):
-                self._adb_key(4)
