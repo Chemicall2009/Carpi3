@@ -1,10 +1,12 @@
 import asyncio
 import json
 import os
+import re
 import socket
 import subprocess
 import threading
 import time
+import urllib.request
 from flask import Flask, jsonify, render_template, request
 import websockets
 from remote_bt import SmartTvRemoteHandler
@@ -25,25 +27,31 @@ DEFAULT_CONFIG = {
     "turn_screen_off": True,
     "aa_mode": "usb",
     "aa_wifi_ip": "192.168.43.1",
-    "aa_wifi_port": 5277,
     "master_volume": 85,
-    "navi_ducking": 50,
+    "audio_sink": "auto",
     "airplay_name": "Toyota Noah",
-    "auto_launch_aa": False
+    "auto_launch_aa": False,
+    "acc_delay_sec": 10,
+    "obd_device": "/dev/rfcomm0",
+    "wled_ip": "192.168.43.50",
+    "wled_on": True,
+    "wled_bri": 180,
+    "wled_color": [245, 184, 46],
+    "wled_fx": 0
 }
 
 def load_config():
     if os.path.exists(CONFIG_PATH):
         try:
             with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-                cfg = json.load(f)
-                return {**DEFAULT_CONFIG, **cfg}
+                return {**DEFAULT_CONFIG, **json.load(f)}
         except Exception:
             pass
     return dict(DEFAULT_CONFIG)
 
 def save_config(cfg):
     try:
+        os.makedirs(os.path.dirname(CONFIG_PATH), exist_ok=True)
         with open(CONFIG_PATH, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
     except Exception:
@@ -57,8 +65,8 @@ STATE = {
     "s8_connected": False,
     "s8_ip": "",
     "bt_remote": False,
-    "last_key": "Нажмите кнопку...",
-    "media": {"title": "Нет трека", "artist": "Ожидание", "isPlaying": False},
+    "last_key": "Ожидание нажатия...",
+    "media": {"title": "Нет активного трека", "artist": "Откройте Яндекс Музыку", "isPlaying": False},
     "telemetry": {"batteryPercent": 0, "batteryTempC": 0.0, "volumePercent": 0},
     "obd": {"hv_soc": 64, "hv_volt": 205.2, "ice_temp": 82, "inv_temp": 39, "aux_volt": 14.1},
     "config": CONFIG
@@ -72,6 +80,33 @@ VIDEO_APPS = {
     "movix": ["ru.ertelecom.tv", "ru.domru.tv"],
     "youtube": ["com.google.android.youtube"]
 }
+
+def push_wled_state():
+    ip = CONFIG.get("wled_ip", "").strip()
+    if not ip:
+        return False
+    payload = {
+        "on": bool(CONFIG.get("wled_on", True)),
+        "bri": int(CONFIG.get("wled_bri", 180)),
+        "seg": [{
+            "id": 0,
+            "col": [CONFIG.get("wled_color", [245, 184, 46])],
+            "fx": int(CONFIG.get("wled_fx", 0))
+        }]
+    }
+    def _send():
+        try:
+            req = urllib.request.Request(
+                f"http://{ip}/json/state",
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            urllib.request.urlopen(req, timeout=1.5)
+        except Exception:
+            pass
+    threading.Thread(target=_send, daemon=True).start()
+    return True
 
 def switch_mode(new_mode, sub_opt=None):
     STATE["mode"] = new_mode
@@ -157,8 +192,6 @@ def udp_discovery_worker():
             msg = json.loads(data.decode("utf-8", errors="ignore"))
             if msg.get("app") == "CarLinkRemote" and msg.get("role") == "slave":
                 STATE["s8_ip"] = addr[0]
-                if not CONFIG.get("aa_wifi_ip"):
-                    CONFIG["aa_wifi_ip"] = addr[0]
         except socket.timeout:
             continue
         except Exception:
@@ -218,7 +251,8 @@ def gpio_worker():
             switch_mode("dash")
 
         def on_acc_off():
-            time.sleep(10)
+            delay = int(CONFIG.get("acc_delay_sec", 10))
+            time.sleep(delay)
             if not acc.is_pressed:
                 os.system("sudo shutdown -h now")
 
@@ -232,6 +266,7 @@ def gpio_worker():
     except Exception as e:
         print(f"[GPIO] Error: {e}")
 
+# --- Основные API ---
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -257,7 +292,7 @@ def api_video(app_key):
 
 @app.route("/api/media/<cmd>", methods=["POST", "GET"])
 def api_media(cmd):
-    mapping = {"playpause": "PLAY_PAUSE", "next": "NEXT", "prev": "PREVIOUS"}
+    mapping = {"playpause": "PLAY_PAUSE", "next": "NEXT", "prev": "PREVIOUS", "like": "LIKE", "alice": "TRIGGER_ALICE"}
     if cmd in mapping:
         send_to_s8({"type": "command", "action": mapping[cmd]})
         return jsonify({"ok": True})
@@ -271,6 +306,8 @@ def api_config():
     save_config(CONFIG)
     if "master_volume" in data:
         os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {CONFIG['master_volume']}% >/dev/null 2>&1 &")
+    if any(k.startswith("wled_") for k in data.keys()):
+        push_wled_state()
     return jsonify({"ok": True, "config": CONFIG})
 
 @app.route("/api/config/reset", methods=["POST"])
@@ -280,6 +317,122 @@ def api_config_reset():
     STATE["config"] = CONFIG
     save_config(CONFIG)
     return jsonify({"ok": True, "config": CONFIG})
+
+# --- API управления Bluetooth (bluetoothctl) ---
+@app.route("/api/bt/devices", methods=["GET"])
+def api_bt_devices():
+    devices = []
+    try:
+        out_all = subprocess.run(["bluetoothctl", "devices"], capture_output=True, text=True, timeout=3).stdout
+        out_paired = subprocess.run(["bluetoothctl", "devices", "Paired"], capture_output=True, text=True, timeout=3).stdout
+        paired_macs = set(re.findall(r"Device\s+([0-9A-Fa-f:]{17})", out_paired))
+        for line in out_all.splitlines():
+            m = re.match(r"Device\s+([0-9A-Fa-f:]{17})\s+(.*)", line.strip())
+            if m:
+                mac, name = m.group(1), m.group(2)
+                info = subprocess.run(["bluetoothctl", "info", mac], capture_output=True, text=True, timeout=2).stdout
+                connected = "Connected: yes" in info
+                devices.append({"mac": mac, "name": name, "paired": mac in paired_macs, "connected": connected})
+    except Exception:
+        pass
+    return jsonify({"devices": devices})
+
+@app.route("/api/bt/scan", methods=["POST"])
+def api_bt_scan():
+    def _scan():
+        os.system("bluetoothctl power on >/dev/null 2>&1")
+        os.system("timeout 8 bluetoothctl scan on >/dev/null 2>&1 &")
+    threading.Thread(target=_scan, daemon=True).start()
+    return jsonify({"ok": True})
+
+@app.route("/api/bt/action", methods=["POST"])
+def api_bt_action():
+    data = request.get_json(silent=True) or {}
+    mac = data.get("mac", "")
+    act = data.get("action", "")
+    if not re.match(r"^[0-9A-Fa-f:]{17}$", mac):
+        return jsonify({"ok": False}), 400
+    def _run():
+        if act == "pair":
+            os.system(f"bluetoothctl pair {mac} && bluetoothctl trust {mac} && bluetoothctl connect {mac}")
+        elif act == "connect":
+            os.system(f"bluetoothctl connect {mac}")
+        elif act == "remove":
+            os.system(f"bluetoothctl remove {mac}")
+    threading.Thread(target=_run, daemon=True).start()
+    return jsonify({"ok": True})
+
+# --- API управления Сетью Wi-Fi (nmcli) ---
+@app.route("/api/wifi/status", methods=["GET"])
+def api_wifi_status():
+    ip = ""
+    ssid = ""
+    try:
+        ip = subprocess.run(["hostname", "-I"], capture_output=True, text=True).stdout.strip().split(" ")[0]
+        res = subprocess.run(["nmcli", "-t", "-f", "ACTIVE,SSID", "dev", "wifi"], capture_output=True, text=True, timeout=3).stdout
+        for line in res.splitlines():
+            if line.startswith("yes:"):
+                ssid = line.split(":", 1)[1]
+                break
+    except Exception:
+        pass
+    return jsonify({"ip": ip, "ssid": ssid})
+
+@app.route("/api/wifi/scan", methods=["GET"])
+def api_wifi_scan():
+    nets = []
+    try:
+        os.system("nmcli dev wifi rescan >/dev/null 2>&1 || true")
+        res = subprocess.run(["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi", "list"], capture_output=True, text=True, timeout=5).stdout
+        seen = set()
+        for line in res.splitlines():
+            parts = line.split(":")
+            if len(parts) >= 2 and parts[0] and parts[0] not in seen:
+                seen.add(parts[0])
+                nets.append({"ssid": parts[0], "signal": parts[1], "sec": parts[2] if len(parts) > 2 else ""})
+    except Exception:
+        pass
+    return jsonify({"networks": nets[:12]})
+
+@app.route("/api/wifi/connect", methods=["POST"])
+def api_wifi_connect():
+    data = request.get_json(silent=True) or {}
+    ssid = data.get("ssid", "").strip()
+    pwd = data.get("password", "").strip()
+    if not ssid:
+        return jsonify({"ok": False}), 400
+    def _conn():
+        if pwd:
+            subprocess.run(["nmcli", "dev", "wifi", "connect", ssid, "password", pwd])
+        else:
+            subprocess.run(["nmcli", "dev", "wifi", "connect", ssid])
+    threading.Thread(target=_conn, daemon=True).start()
+    return jsonify({"ok": True})
+
+# --- API Аудиовыходов (PulseAudio) ---
+@app.route("/api/audio/sinks", methods=["GET"])
+def api_audio_sinks():
+    sinks = []
+    try:
+        res = subprocess.run(["pactl", "list", "short", "sinks"], capture_output=True, text=True, timeout=2).stdout
+        for line in res.splitlines():
+            parts = line.split("\t")
+            if len(parts) >= 2:
+                sinks.append({"id": parts[0], "name": parts[1]})
+    except Exception:
+        pass
+    return jsonify({"sinks": sinks})
+
+@app.route("/api/audio/sink", methods=["POST"])
+def api_audio_set_sink():
+    data = request.get_json(silent=True) or {}
+    sink = data.get("name", "")
+    if sink:
+        os.system(f"pactl set-default-sink '{sink}' >/dev/null 2>&1 &")
+        CONFIG["audio_sink"] = sink
+        save_config(CONFIG)
+        return jsonify({"ok": True})
+    return jsonify({"ok": False}), 400
 
 @app.route("/api/system/<cmd>", methods=["POST", "GET"])
 def api_system(cmd):
@@ -292,6 +445,7 @@ def api_system(cmd):
     return jsonify({"ok": True, "cmd": cmd})
 
 if __name__ == "__main__":
+    push_wled_state()
     threading.Thread(target=pi_beacon_worker, daemon=True).start()
     threading.Thread(target=udp_discovery_worker, daemon=True).start()
     threading.Thread(target=start_async_loop, daemon=True).start()

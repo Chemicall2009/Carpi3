@@ -11,79 +11,90 @@
     display: flex; flex-direction: column; justify-content: space-between;
   }
   .header {
-    height: 54px; background: #0d0f17; border-bottom: 1px solid #1d2130;
-    display: flex; justify-content: space-between; align-items: center; padding: 0 18px;
+    height: 52px; background: #0d0f17; border-bottom: 1px solid #1d2130;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
   }
-  .header-left { display: flex; align-items: center; gap: 14px; }
-  .clock { font-size: 28px; font-weight: 700; color: #f5b82e; }
-  .car-badge { font-size: 13px; color: #8e92a4; background: #151824; padding: 4px 10px; border-radius: 8px; border: 1px solid #23283a; }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .status-dot { font-size: 12px; padding: 5px 10px; border-radius: 8px; background: #141720; color: #9a9aa4; border: 1px solid #232736; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .clock { font-size: 26px; font-weight: 700; color: #f5b82e; }
+  .car-badge { font-size: 12px; color: #8e92a4; background: #151824; padding: 4px 10px; border-radius: 8px; border: 1px solid #23283a; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .status-dot { font-size: 11px; padding: 5px 9px; border-radius: 8px; background: #141720; color: #9a9aa4; border: 1px solid #232736; }
   .status-dot.ok { color: #22c55e; border-color: #22c55e55; }
   .gear-btn {
     background: #181c29; border: 1px solid #2a3045; color: #f5f5f7;
-    padding: 6px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .gear-btn.active { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
   
-  .main-area { flex: 1; padding: 12px 18px; display: flex; flex-direction: column; justify-content: space-between; }
+  .main-area { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; justify-content: space-between; }
   .tiles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .tile {
     background: linear-gradient(145deg, #121520, #0d0f17);
     border: 1px solid #222738; border-radius: 16px;
-    padding: 14px 16px; height: 112px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    cursor: pointer; transition: 0.15s;
+    padding: 13px 15px; height: 112px;
+    display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
   }
   .tile.selected { border: 2px solid #f5b82e; box-shadow: 0 0 15px #f5b82e33; }
   .tile-top { display: flex; justify-content: space-between; align-items: center; }
-  .tile-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #1c2132; color: #9aa0b8; }
+  .tile-tag { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; background: #1c2132; color: #9aa0b8; }
   .tile-tag.amber { background: #f5b82e22; color: #f5b82e; }
-  .tile-title { font-size: 18px; font-weight: 700; color: #ffffff; }
-  .tile-sub { font-size: 12px; color: #8c92a6; }
+  .tile-tag.green { background: #22c55e22; color: #22c55e; }
+  .tile-title { font-size: 17px; font-weight: 700; color: #ffffff; }
+  .tile-sub { font-size: 11px; color: #8c92a6; }
   
-  .bottom-row { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 12px; height: 116px; }
+  .bottom-row { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 12px; height: 114px; }
   .panel {
     background: #10131c; border: 1px solid #1f2434; border-radius: 14px;
-    padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between;
   }
   .obd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
   .obd-item-lbl { font-size: 10px; color: #8c92a6; text-transform: uppercase; }
-  .obd-item-val { font-size: 20px; font-weight: 700; color: #fff; margin-top: 2px; }
+  .obd-item-val { font-size: 19px; font-weight: 700; color: #fff; margin-top: 2px; }
   
   .media-top { display: flex; justify-content: space-between; align-items: center; }
-  .track-info { max-width: 240px; }
-  .track-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .track-art { font-size: 12px; color: #8c92a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .media-btns { display: flex; gap: 8px; }
+  .track-info { max-width: 230px; }
+  .track-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-art { font-size: 11px; color: #8c92a6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .media-btns { display: flex; gap: 7px; }
   .m-btn {
     background: #191d2b; border: 1px solid #282e42; color: #fff;
-    width: 38px; height: 38px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   .m-btn.play { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
 
-  .settings-view { display: none; flex: 1; padding: 12px 18px; flex-direction: column; gap: 10px; }
-  .settings-tabs { display: flex; gap: 8px; }
+  /* Настройки */
+  .settings-view { display: none; flex: 1; padding: 10px 16px; flex-direction: column; gap: 8px; }
+  .settings-tabs { display: flex; gap: 6px; }
   .s-tab {
-    flex: 1; padding: 8px; text-align: center; background: #121520; border: 1px solid #222738;
-    border-radius: 10px; font-size: 13px; font-weight: 700; color: #9aa0b8; cursor: pointer;
+    flex: 1; padding: 7px 4px; text-align: center; background: #121520; border: 1px solid #222738;
+    border-radius: 9px; font-size: 12px; font-weight: 700; color: #9aa0b8; cursor: pointer;
   }
   .s-tab.active { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
   .s-content {
     flex: 1; background: #10131c; border: 1px solid #1f2434; border-radius: 14px;
-    padding: 14px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
   }
-  .s-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #1a1e2c; }
-  .s-label { font-size: 14px; color: #e2e4ec; }
+  .s-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #1a1e2c; }
+  .s-row:last-child { border-bottom: none; }
+  .s-label { font-size: 13px; color: #e2e4ec; font-weight: 600; }
   .s-sub { font-size: 11px; color: #8c92a6; }
+  .s-ctrl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .chip {
-    padding: 6px 12px; border-radius: 8px; background: #181c29; border: 1px solid #2a3045;
-    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    padding: 5px 10px; border-radius: 8px; background: #181c29; border: 1px solid #2a3045;
+    color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
   }
   .chip.on { background: #22c55e; color: #07080c; border-color: #22c55e; }
-  input[type=text] {
-    background: #090b10; border: 1px solid #2a3045; color: #fff; padding: 6px 10px;
-    border-radius: 8px; font-size: 13px; width: 150px;
+  .chip.amber { background: #f5b82e; color: #07080c; border-color: #f5b82e; }
+  .chip.red { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff3; cursor: pointer; }
+  input[type=text], input[type=password] {
+    background: #090b10; border: 1px solid #2a3045; color: #fff; padding: 5px 8px;
+    border-radius: 7px; font-size: 12px; width: 135px;
+  }
+  .list-box { max-height: 185px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+  .list-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #141824; padding: 6px 10px; border-radius: 8px; border: 1px solid #22283a; font-size: 12px;
   }
 </style>
 </head>
@@ -94,6 +105,7 @@
       <div class="car-badge">NOAH HYBRID · ZWR80</div>
     </div>
     <div class="header-right">
+      <div class="status-dot" id="st-wled" onclick="toggleWledQuick()">💡 Двери: ВКЛ</div>
       <div class="status-dot" id="st-s8">S8: Поиск</div>
       <div class="status-dot" id="st-bt">Пульт: Нет</div>
       <button class="gear-btn" id="btn-settings" onclick="toggleSettings()">⚙ Настройки</button>
@@ -130,7 +142,7 @@
 
     <div class="bottom-row">
       <div class="panel">
-        <div style="font-size:12px; color:#8c92a6; text-transform:uppercase;">ГИБРИДНАЯ УСТАНОВКА (OBD2)</div>
+        <div style="font-size:12px; color:#8c92a6; text-transform:uppercase;">ГИБРИД (OBD2)</div>
         <div class="obd-grid">
           <div><div class="obd-item-lbl">ВВБ SOC</div><div class="obd-item-val" id="obd-soc">64%</div></div>
           <div><div class="obd-item-lbl">ДВС / ИНВ</div><div class="obd-item-val" id="obd-temp">82°/39°</div></div>
@@ -157,56 +169,101 @@
 
   <div id="view-settings" class="settings-view">
     <div class="settings-tabs">
-      <div class="s-tab active" id="stab-0" onclick="setTab(0)">Видео и Экран</div>
-      <div class="s-tab" id="stab-1" onclick="setTab(1)">Сеть и Wi-Fi AA</div>
-      <div class="s-tab" id="stab-2" onclick="setTab(2)">Аудио и Пульт</div>
-      <div class="s-tab" id="stab-3" onclick="setTab(3)">Expert (1001)</div>
+      <div class="s-tab active" id="stab-0" onclick="setTab(0)">🚗 Авто и WLED</div>
+      <div class="s-tab" id="stab-1" onclick="setTab(1)">ᛒ Bluetooth</div>
+      <div class="s-tab" id="stab-2" onclick="setTab(2)">📶 Сеть Wi-Fi</div>
+      <div class="s-tab" id="stab-3" onclick="setTab(3)">🎬 Видео / Аудио</div>
+      <div class="s-tab" id="stab-4" onclick="setTab(4)">🛠 Expert (1001)</div>
     </div>
     <div class="s-content">
-      <!-- Tab 0: Video -->
-      <div id="scont-0" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- Tab 0: Auto/WLED -->
+      <div id="scont-0" style="display:flex; flex-direction:column; gap:8px;">
         <div class="s-row">
-          <div><div class="s-label">Разрешение видеопотока</div><div class="s-sub">800x480 рекомендуется для штатного ГУ Toyota</div></div>
+          <div><div class="s-label">Контурная подсветка дверей (WLED)</div><div class="s-sub">Адаптер в картах передних дверей</div></div>
           <div class="s-ctrl">
-            <div class="chip" id="cfg-res-800" onclick="saveCfg({video_res:'800x480'})">800×480</div>
-            <div class="chip" id="cfg-res-1280" onclick="saveCfg({video_res:'1280x720'})">1280×720</div>
+            <div class="chip" id="cfg-wled-on" onclick="saveCfg({wled_on:true})">Вкл</div>
+            <div class="chip" id="cfg-wled-off" onclick="saveCfg({wled_on:false})">Выкл</div>
+            <input type="text" id="inp-wled-ip" placeholder="IP WLED" onchange="saveCfg({wled_ip:this.value})">
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Частота кадров (FPS)</div><div class="s-sub">30 FPS снижает нагрев Pi 3 и S8</div></div>
+          <div><div class="s-label">Цвет подсветки карт дверей</div></div>
           <div class="s-ctrl">
+            <div class="color-dot" style="background:#f5b82e" onclick="saveCfg({wled_color:[245,184,46]})"></div>
+            <div class="color-dot" style="background:#00bcd4" onclick="saveCfg({wled_color:[0,188,212]})"></div>
+            <div class="color-dot" style="background:#ffffff" onclick="saveCfg({wled_color:[255,255,255]})"></div>
+            <div class="color-dot" style="background:#ff4444" onclick="saveCfg({wled_color:[255,68,68]})"></div>
+            <div class="color-dot" style="background:#9c27b0" onclick="saveCfg({wled_color:[156,39,176]})"></div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-label">Яркость и Режим WLED</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="changeWledBri(-20)">Ярк -</div>
+            <div class="chip amber" id="lbl-wled-bri">180</div>
+            <div class="chip" onclick="changeWledBri(20)">Ярк +</div>
+            <div class="chip" onclick="saveCfg({wled_fx:0})">Статика</div>
+            <div class="chip" onclick="saveCfg({wled_fx:1})">Дыхание</div>
+            <div class="chip" onclick="saveCfg({wled_fx:2})">Радуга</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-label">Задержка выключения при ACC OFF</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="saveCfg({acc_delay_sec:5})">5 сек</div>
+            <div class="chip" onclick="saveCfg({acc_delay_sec:10})">10 сек</div>
+            <div class="chip" onclick="saveCfg({acc_delay_sec:30})">30 сек</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Bluetooth -->
+      <div id="scont-1" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Bluetooth устройства (Пульт Smart TV / OBD2 / Аудио)</div></div>
+          <div class="s-ctrl">
+            <div class="chip amber" onclick="scanBt()">🔍 Поиск БТ</div>
+            <div class="chip" onclick="loadBt()">↻ Обновить</div>
+          </div>
+        </div>
+        <div class="list-box" id="bt-list">
+          <div style="padding:10px; color:#8c92a6; text-align:center;">Нажмите «Поиск БТ» или «Обновить» для загрузки списка...</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Wi-Fi -->
+      <div id="scont-2" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Текущая сеть: <span id="lbl-cur-ssid">определение...</span></div><div class="s-sub" id="lbl-cur-ip">--</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="scanWifi()">🔍 Сети</div>
+          </div>
+        </div>
+        <div class="list-box" id="wifi-list">
+          <div style="padding:10px; color:#8c92a6; text-align:center;">Нажмите «Сети» для сканирования Wi-Fi вокруг...</div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Video/Audio -->
+      <div id="scont-3" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Разрешение и FPS видеопотока</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="cfg-res-800" onclick="saveCfg({video_res:'800x480'})">800×480</div>
+            <div class="chip" id="cfg-res-1280" onclick="saveCfg({video_res:'1280x720'})">1280×720</div>
             <div class="chip" id="cfg-fps-30" onclick="saveCfg({video_fps:30})">30 FPS</div>
             <div class="chip" id="cfg-fps-60" onclick="saveCfg({video_fps:60})">60 FPS</div>
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Гасить экран Galaxy S8 при просмотре видео</div><div class="s-sub">Защита AMOLED экрана от выгорания и перегрева</div></div>
+          <div><div class="s-label">Гасить экран Galaxy S8 при просмотре видео</div></div>
           <div class="s-ctrl">
             <div class="chip" id="cfg-scr-on" onclick="saveCfg({turn_screen_off:true})">Вкл</div>
             <div class="chip" id="cfg-scr-off" onclick="saveCfg({turn_screen_off:false})">Выкл</div>
           </div>
         </div>
-      </div>
-
-      <!-- Tab 1: Network -->
-      <div id="scont-1" style="display:none; flex-direction:column; gap:10px;">
         <div class="s-row">
-          <div><div class="s-label">IP-адрес Galaxy S8 (Head Unit Server)</div><div class="s-sub">Порт по умолчанию: 5277</div></div>
-          <input type="text" id="inp-aa-ip" placeholder="192.168.43.1" onchange="saveCfg({aa_wifi_ip:this.value})">
-        </div>
-        <div class="s-row">
-          <div><div class="s-label">Автозапуск Android Auto при входе S8</div></div>
-          <div class="s-ctrl">
-            <div class="chip" id="cfg-auto-on" onclick="saveCfg({auto_launch_aa:true})">Вкл</div>
-            <div class="chip" id="cfg-auto-off" onclick="saveCfg({auto_launch_aa:false})">Выкл</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Tab 2: Audio/Input -->
-      <div id="scont-2" style="display:none; flex-direction:column; gap:10px;">
-        <div class="s-row">
-          <div><div class="s-label">Общая громкость Raspberry Pi (HDMI)</div></div>
+          <div><div class="s-label">Общая громкость Raspberry Pi</div></div>
           <div class="s-ctrl">
             <div class="chip" onclick="changeVol(-10)">-10%</div>
             <div class="chip amber" id="lbl-vol">85%</div>
@@ -214,35 +271,39 @@
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Тест кнопок BT-пульта / Энкодера</div><div class="s-sub">Нажмите любую клавишу на пульте Smart TV для проверки</div></div>
-          <div class="chip" id="lbl-last-key">Ожидание...</div>
-        </div>
-      </div>
-
-      <!-- Tab 3: Expert -->
-      <div id="scont-3" style="display:none; flex-direction:column; gap:10px;">
-        <div id="expert-lock">
-          <div class="s-row">
-            <div class="s-label">Введите инженерный код доступа (по умолчанию: 1001)</div>
-            <input type="text" id="inp-exp-code" placeholder="Код">
-            <div class="chip amber" onclick="unlockExpert()">Открыть Expert</div>
+          <div><div class="s-label">Устройство вывода звука (HDMI / Bluetooth)</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="loadSinks()">Показать выходы</div>
           </div>
         </div>
-        <div id="expert-panel" style="display:none; flex-direction:column; gap:10px;">
+        <div class="list-box" id="sink-list" style="display:none;"></div>
+      </div>
+
+      <!-- Tab 4: Expert -->
+      <div id="scont-4" style="display:none; flex-direction:column; gap:8px;">
+        <div class="s-row">
+          <div><div class="s-label">Тест кнопок BT-пульта / Энкодера</div></div>
+          <div class="chip" id="lbl-last-key">Ожидание...</div>
+        </div>
+        <div id="expert-lock">
           <div class="s-row">
-            <div class="s-label">Обновление по воздуху (GitHub)</div>
+            <div class="s-label">Инженерное меню (Expert Mode)</div>
+            <input type="text" id="inp-exp-code" placeholder="Код (1001)">
+            <div class="chip amber" onclick="unlockExpert()">Разблокировать</div>
+          </div>
+        </div>
+        <div id="expert-panel" style="display:none; flex-direction:column; gap:8px;">
+          <div class="s-row">
+            <div class="s-label">Обновление прошивки из GitHub</div>
             <div class="chip" onclick="sysCmd('update')">Обновить из Git</div>
           </div>
           <div class="s-row">
-            <div class="s-label">Управление питанием Raspberry Pi 3</div>
+            <div class="s-label">Управление питанием и сброс настроек</div>
             <div class="s-ctrl">
+              <div class="chip red" onclick="resetCfg()">Сброс настроек</div>
               <div class="chip red" onclick="sysCmd('reboot')">Перезагрузка</div>
               <div class="chip red" onclick="sysCmd('shutdown')">Выключить</div>
             </div>
-          </div>
-          <div class="s-row">
-            <div class="s-label">Сброс настроек по умолчанию</div>
-            <div class="chip red" onclick="resetCfg()">Сбросить</div>
           </div>
         </div>
       </div>
@@ -260,13 +321,17 @@
     document.getElementById('view-settings').style.display = inSettings ? 'flex' : 'none';
     document.getElementById('btn-settings').classList.toggle('active', inSettings);
     document.getElementById('btn-settings').innerText = inSettings ? '◀ Назад' : '⚙ Настройки';
+    if (inSettings) { loadBt(); loadWifiStatus(); }
   }
   
   function setTab(idx) {
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       document.getElementById('stab-' + i).classList.toggle('active', i === idx);
       document.getElementById('scont-' + i).style.display = (i === idx) ? 'flex' : 'none';
     }
+    if (idx === 1) loadBt();
+    if (idx === 2) { loadWifiStatus(); scanWifi(); }
+    if (idx === 3) loadSinks();
   }
   
   function runTile(idx) {
@@ -283,7 +348,7 @@
   
   function mediaCmd(c) { fetch('/api/media/' + c, {method:'POST'}); }
   function sysCmd(c) { fetch('/api/system/' + c, {method:'POST'}); }
-  function sendToS8(d) { /* Placeholder for direct WS if needed */ }
+  function sendToS8(d) { /* Placeholder */ }
   
   function saveCfg(patch) {
     fetch('/api/config', {
@@ -293,7 +358,12 @@
     });
   }
   
-  function resetCfg() { fetch('/api/config/reset', {method: 'POST'}); }
+  function toggleWledQuick() { saveCfg({wled_on: !(curCfg.wled_on !== false)}); }
+  
+  function changeWledBri(delta) {
+    let b = Math.max(10, Math.min(255, (curCfg.wled_bri || 180) + delta));
+    saveCfg({wled_bri: b, wled_on: true});
+  }
   
   function changeVol(delta) {
     let v = Math.max(0, Math.min(100, (curCfg.master_volume || 85) + delta));
@@ -305,6 +375,114 @@
       document.getElementById('expert-lock').style.display = 'none';
       document.getElementById('expert-panel').style.display = 'flex';
     }
+  }
+  
+  async function scanBt() {
+    document.getElementById('bt-list').innerHTML = '<div style="padding:10px; color:#f5b82e;">Сканирование Bluetooth (8 сек)...</div>';
+    await fetch('/api/bt/scan', {method:'POST'});
+    setTimeout(loadBt, 4000);
+    setTimeout(loadBt, 8500);
+  }
+  
+  async function loadBt() {
+    try {
+      const r = await fetch('/api/bt/devices');
+      const d = await r.json();
+      const list = document.getElementById('bt-list');
+      list.innerHTML = '';
+      if (d.devices.length === 0) {
+        list.innerHTML = '<div style="padding:10px; color:#8c92a6; text-align:center;">Устройств не найдено</div>';
+        return;
+      }
+      d.devices.forEach(dev => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        let btns = '';
+        if (!dev.paired) btns += `<div class="chip amber" onclick="btAction('${dev.mac}', 'pair')">Связать</div>`;
+        else if (!dev.connected) btns += `<div class="chip" onclick="btAction('${dev.mac}', 'connect')">Подключить</div>`;
+        btns += `<div class="chip red" onclick="btAction('${dev.mac}', 'remove')">Удалить</div>`;
+        
+        div.innerHTML = `<div>${dev.name} <span style="color:#8c92a6; font-size:10px;">(${dev.mac})</span></div><div style="display:flex; gap:4px;">${btns}</div>`;
+        list.appendChild(div);
+      });
+    } catch(e) {}
+  }
+  
+  function btAction(mac, act) {
+    fetch('/api/bt/action', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({mac, action: act})
+    }).then(() => setTimeout(loadBt, 2000));
+  }
+  
+  async function loadWifiStatus() {
+    try {
+      const r = await fetch('/api/wifi/status');
+      const d = await r.json();
+      document.getElementById('lbl-cur-ssid').innerText = d.ssid || 'Не подключено';
+      document.getElementById('lbl-cur-ip').innerText = d.ip || '--';
+    } catch(e) {}
+  }
+  
+  async function scanWifi() {
+    document.getElementById('wifi-list').innerHTML = '<div style="padding:10px; color:#f5b82e;">Сканирование сетей...</div>';
+    try {
+      const r = await fetch('/api/wifi/scan');
+      const d = await r.json();
+      const list = document.getElementById('wifi-list');
+      list.innerHTML = '';
+      d.networks.forEach(net => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        const isSec = net.sec && net.sec !== '';
+        div.innerHTML = `<div>${net.ssid} <span style="color:#8c92a6; font-size:10px;">${net.signal}% ${net.sec}</span></div>
+          <div style="display:flex; gap:4px;">
+            ${isSec ? `<input type="password" id="pwd-${net.ssid.replace(/\s/g,'')}" placeholder="Пароль" style="width:80px;">` : ''}
+            <div class="chip" onclick="connectWifi('${net.ssid}')">Подключить</div>
+          </div>`;
+        list.appendChild(div);
+      });
+    } catch(e) {}
+  }
+  
+  function connectWifi(ssid) {
+    const pwdInput = document.getElementById(`pwd-${ssid.replace(/\s/g,'')}`);
+    const pwd = pwdInput ? pwdInput.value : '';
+    fetch('/api/wifi/connect', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ssid, password: pwd})
+    }).then(() => {
+      alert('Запрос на подключение отправлен. Ожидайте...');
+      setTimeout(loadWifiStatus, 5000);
+    });
+  }
+  
+  async function loadSinks() {
+    const list = document.getElementById('sink-list');
+    list.style.display = list.style.display === 'none' ? 'flex' : 'none';
+    if (list.children.length > 0) return;
+    
+    try {
+      const r = await fetch('/api/audio/sinks');
+      const d = await r.json();
+      list.innerHTML = '';
+      d.sinks.forEach(sink => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<div>${sink.name}</div><div class="chip" onclick="setSink('${sink.name}')">Выбрать</div>`;
+        list.appendChild(div);
+      });
+    } catch(e) {}
+  }
+  
+  function setSink(name) {
+    fetch('/api/audio/sink', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name})
+    });
   }
   
   async function poll() {
@@ -324,12 +502,18 @@
       bt.innerText = d.bt_remote ? 'Пульт: Активен' : 'Пульт: Нет';
       bt.classList.toggle('ok', d.bt_remote);
       
+      const wled = document.getElementById('st-wled');
+      wled.innerText = curCfg.wled_on ? '💡 Двери: ВКЛ' : '💡 Двери: ВЫКЛ';
+      wled.style.color = curCfg.wled_on ? '#f5b82e' : '#9a9aa4';
+      
       if(d.telemetry.batteryPercent) {
           document.getElementById('s8-bat').innerText = `S8: ${d.telemetry.batteryPercent}% (${d.telemetry.batteryTempC}°C)`;
       }
       
       document.getElementById('lbl-last-key').innerText = d.last_key;
       document.getElementById('lbl-vol').innerText = (curCfg.master_volume || 85) + '%';
+      document.getElementById('lbl-wled-bri').innerText = curCfg.wled_bri || 180;
+      document.getElementById('inp-wled-ip').value = curCfg.wled_ip || '';
       
       // Подсветка выбранной плитки
       for (let i = 0; i < 6; i++) {
@@ -343,12 +527,8 @@
       document.getElementById('cfg-fps-60').classList.toggle('on', curCfg.video_fps === 60);
       document.getElementById('cfg-scr-on').classList.toggle('on', curCfg.turn_screen_off === true);
       document.getElementById('cfg-scr-off').classList.toggle('on', curCfg.turn_screen_off === false);
-      document.getElementById('cfg-auto-on').classList.toggle('on', curCfg.auto_launch_aa === true);
-      document.getElementById('cfg-auto-off').classList.toggle('on', curCfg.auto_launch_aa === false);
-      
-      if(document.getElementById('inp-aa-ip').value !== curCfg.aa_wifi_ip) {
-         document.getElementById('inp-aa-ip').value = curCfg.aa_wifi_ip || '';
-      }
+      document.getElementById('cfg-wled-on').classList.toggle('on', curCfg.wled_on === true);
+      document.getElementById('cfg-wled-off').classList.toggle('on', curCfg.wled_on === false);
       
     } catch(e) {}
   }
