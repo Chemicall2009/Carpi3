@@ -77,14 +77,55 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     )
     os.system(cmd)
 
+def _launch_camera_stream(dev, flip=False, is_parking=False):
+    vf_filters = []
+    if flip:
+        vf_filters.append("hflip")
+    if is_parking and CONFIG.get("park_cam_lines", True):
+        # Парковочные габаритные линии поверх видеопотока
+        vf_filters.append(
+            "drawbox=x=140:y=360:w=520:h=4:color=red@0.85:t=fill,"
+            "drawbox=x=180:y=280:w=440:h=3:color=yellow@0.8:t=fill,"
+            "drawbox=x=220:y=200:w=360:h=3:color=green@0.75:t=fill,"
+            "drawbox=x=140:y=200:w=4:h=160:color=yellow@0.8:t=fill,"
+            "drawbox=x=656:y=200:w=4:h=160:color=yellow@0.8:t=fill"
+        )
+    vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
+    osd_title = "ПАРКОВКА · КОНТРОЛЬ ГАБАРИТОВ" if is_parking else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
+    cmd = (
+        f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
+        f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
+        f"{vf_arg} av://v4l2:{dev} >/dev/null 2>&1 &"
+    )
+    os.system(cmd)
+
 def switch_mode(new_mode, sub_opt=None):
-    if new_mode == "rear_cam":
-        if STATE["mode"] != "rear_cam":
-            STATE["prev_mode"] = STATE["mode"]
+    if new_mode == "overtake_cam":
+        if STATE["mode"] == "overtake_cam":
+            switch_mode(STATE.get("prev_mode", "dash"))
+            return
+        STATE["prev_mode"] = STATE["mode"]
         stop_all_active_apps()
-        STATE["mode"] = "rear_cam"
-        cam = CONFIG.get("camera_dev", "/dev/video0")
-        os.system(f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed av://v4l2:{cam} >/dev/null 2>&1 &")
+        STATE["mode"] = "overtake_cam"
+        _launch_camera_stream(
+            CONFIG.get("overtake_cam_dev", "/dev/video0"),
+            flip=CONFIG.get("overtake_cam_flip", False),
+            is_parking=False
+        )
+        return
+
+    if new_mode == "park_cam":
+        if STATE["mode"] == "park_cam":
+            switch_mode(STATE.get("prev_mode", "dash"))
+            return
+        STATE["prev_mode"] = STATE["mode"]
+        stop_all_active_apps()
+        STATE["mode"] = "park_cam"
+        _launch_camera_stream(
+            CONFIG.get("park_cam_dev", "/dev/video1"),
+            flip=CONFIG.get("park_cam_flip", True),
+            is_parking=True
+        )
         return
 
     if new_mode == "dash":

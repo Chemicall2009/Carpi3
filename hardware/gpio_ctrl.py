@@ -15,7 +15,8 @@ def start_gpio_worker(activate_tile_cb):
     rotor = RotaryEncoder(17, 18, max_steps=0)
     btn = Button(27, pull_up=True, bounce_time=0.05, hold_time=1.2)
     acc = Button(26, pull_up=True, bounce_time=0.2)
-    rev_gear = Button(23, pull_up=True, bounce_time=0.1)
+    overtake_btn = Button(22, pull_up=True, bounce_time=0.1)  # Кнопка камеры обгона
+    rev_gear = Button(23, pull_up=True, bounce_time=0.1)      # Сигнал заднего хода
 
     def on_rotate():
         steps = rotor.steps
@@ -28,7 +29,9 @@ def start_gpio_worker(activate_tile_cb):
             STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 6
 
     def on_click():
-        if STATE["mode"] == "aa":
+        if STATE["mode"] in ("overtake_cam", "park_cam"):
+            switch_mode(STATE.get("prev_mode", "dash"))
+        elif STATE["mode"] == "aa":
             os.system("DISPLAY=:0 xdotool key Return >/dev/null 2>&1 &")
         elif STATE["mode"] == "player":
             mpv_cmd(["cycle", "pause"])
@@ -44,5 +47,7 @@ def start_gpio_worker(activate_tile_cb):
     btn.when_released = on_click
     btn.when_held = lambda: switch_mode("dash")
     acc.when_released = on_acc_off
-    rev_gear.when_pressed = lambda: switch_mode("rear_cam")
-    rev_gear.when_released = lambda: switch_mode(STATE.get("prev_mode", "dash")) if STATE["mode"] == "rear_cam" else None
+
+    overtake_btn.when_pressed = lambda: switch_mode("overtake_cam")
+    rev_gear.when_pressed = lambda: switch_mode("park_cam")
+    rev_gear.when_released = lambda: switch_mode(STATE.get("prev_mode", "dash")) if STATE["mode"] == "park_cam" else None

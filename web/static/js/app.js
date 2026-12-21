@@ -47,7 +47,7 @@ function runTile(idx) {
   else if (idx === 2) fetch('/api/mode/airplay', {method:'POST'});
   else if (idx === 3) fetch('/api/mode/vk_native', {method:'POST'});
   else if (idx === 4) fetch('/api/mode/movix_native', {method:'POST'});
-  else if (idx === 5) fetch('/api/mode/rear_cam', {method:'POST'});
+  else if (idx === 5) fetch('/api/mode/overtake_cam', {method:'POST'});
 }
 function playUrl(url, title) { fetch('/api/play', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, title})}); }
 function playCustomUrl() { const url = document.getElementById('inp-vid-url').value.trim(); if (url) playUrl(url, 'Видео по ссылке'); }
@@ -123,8 +123,13 @@ async function poll() {
     document.getElementById('duck-20').classList.toggle('on', curCfg.ducking_volume === 20);
     document.getElementById('duck-30').classList.toggle('on', curCfg.ducking_volume === 30);
     document.getElementById('duck-50').classList.toggle('on', curCfg.ducking_volume === 50);
-    document.getElementById('cam-0').classList.toggle('on', curCfg.camera_dev === '/dev/video0');
-    document.getElementById('cam-1').classList.toggle('on', curCfg.camera_dev === '/dev/video1');
+    document.getElementById('ov-0').classList.toggle('on', curCfg.overtake_cam_dev === '/dev/video0');
+    document.getElementById('ov-1').classList.toggle('on', curCfg.overtake_cam_dev === '/dev/video1');
+    document.getElementById('ov-flip').classList.toggle('on', curCfg.overtake_cam_flip === true);
+    document.getElementById('pk-0').classList.toggle('on', curCfg.park_cam_dev === '/dev/video0');
+    document.getElementById('pk-1').classList.toggle('on', curCfg.park_cam_dev === '/dev/video1');
+    document.getElementById('pk-flip').classList.toggle('on', curCfg.park_cam_flip === true);
+    document.getElementById('pk-lines').classList.toggle('on', curCfg.park_cam_lines === true);
     document.getElementById('obd-rf').classList.toggle('on', curCfg.obd_port === '/dev/rfcomm0');
     document.getElementById('obd-usb').classList.toggle('on', curCfg.obd_port === '/dev/ttyUSB0');
     if (d.usb_devices && d.usb_devices.length > 0) {

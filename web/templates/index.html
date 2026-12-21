@@ -16,6 +16,7 @@
     <div class="header-right">
       <div class="status-dot" id="st-wled">WLED</div>
       <div class="status-dot" id="st-s8">S8</div>
+      <button class="gear-btn" onclick="fetch('/api/mode/park_cam', {method:'POST'})" title="Камера парковки">🅿 Парковка</button>
       <button class="gear-btn" onclick="cycleTheme()" title="Сменить стиль">🎨 Тема</button>
       <button class="gear-btn" onclick="openSubView(0)">🔌 Устройства</button>
       <button class="gear-btn" id="btn-settings" onclick="toggleSettings()">⚙ Настройки</button>
@@ -203,10 +204,20 @@
           </div>
         </div>
         <div class="s-row">
-          <div><div class="s-label">Камера заднего вида (GPIO 23)</div></div>
+          <div><div class="s-label">Камера обгона (GPIO 22 · левый борт)</div><div class="s-sub">Устройство и зеркалирование</div></div>
           <div class="s-ctrl">
-            <div class="chip" id="cam-0" onclick="saveCfg({camera_dev:'/dev/video0'})">/dev/video0</div>
-            <div class="chip" id="cam-1" onclick="saveCfg({camera_dev:'/dev/video1'})">/dev/video1</div>
+            <div class="chip" id="ov-0" onclick="saveCfg({overtake_cam_dev:'/dev/video0'})">video0</div>
+            <div class="chip" id="ov-1" onclick="saveCfg({overtake_cam_dev:'/dev/video1'})">video1</div>
+            <div class="chip" id="ov-flip" onclick="saveCfg({overtake_cam_flip:!curCfg.overtake_cam_flip})">Зеркало</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-label">Камера парковки (GPIO 23 · задний ход)</div><div class="s-sub">Устройство, зеркало и парковочные линии</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="pk-0" onclick="saveCfg({park_cam_dev:'/dev/video0'})">video0</div>
+            <div class="chip" id="pk-1" onclick="saveCfg({park_cam_dev:'/dev/video1'})">video1</div>
+            <div class="chip" id="pk-flip" onclick="saveCfg({park_cam_flip:!curCfg.park_cam_flip})">Зеркало</div>
+            <div class="chip" id="pk-lines" onclick="saveCfg({park_cam_lines:!curCfg.park_cam_lines})">Линии</div>
           </div>
         </div>
         <div class="s-row">

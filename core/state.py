@@ -26,7 +26,11 @@ DEFAULT_CONFIG = {
     "acc_shutdown_delay": 10,
     "iptv_playlist_url": "",
     "last_video_url": "",
-    "camera_dev": "/dev/video0",
+    "overtake_cam_dev": "/dev/video0",
+    "overtake_cam_flip": False,
+    "park_cam_dev": "/dev/video1",
+    "park_cam_flip": True,
+    "park_cam_lines": True,
     "obd_port": "/dev/rfcomm0"
 }
 

@@ -17,7 +17,7 @@ def activate_tile(idx):
     elif idx == 2: switch_mode("airplay")
     elif idx == 3: switch_mode("vk_native")
     elif idx == 4: switch_mode("movix_native")
-    elif idx == 5: switch_mode("rear_cam")
+    elif idx == 5: switch_mode("overtake_cam")
 
 def create_app():
     app = Flask(
