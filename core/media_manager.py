@@ -2,6 +2,8 @@ import json
 import os
 import socket
 import subprocess
+import threading
+import time
 from core.state import CONFIG, STATE, save_config
 
 MPV_IPC = "/tmp/mpv_carhub.sock"
@@ -36,6 +38,29 @@ def _ensure_s8_adb():
         if ip not in out and "device\n" not in out:
             subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+def s8_touch_event(action, x=400, y=240, x2=400, y2=240):
+    _ensure_s8_adb()
+    if action == "tap":
+        os.system(f"adb shell input tap {int(x)} {int(y)} >/dev/null 2>&1 &")
+    elif action == "swipe":
+        os.system(f"adb shell input swipe {int(x)} {int(y)} {int(x2)} {int(y2)} 220 >/dev/null 2>&1 &")
+    elif action == "zoom_in":
+        os.system("adb shell input keyevent 168 >/dev/null 2>&1 &") # Volume Up often mapped to zoom in maps
+    elif action == "zoom_out":
+        os.system("adb shell input keyevent 169 >/dev/null 2>&1 &")
+    elif action == "back":
+        os.system("adb shell input keyevent 4 >/dev/null 2>&1 &")
+    elif action == "home":
+        os.system("adb shell input keyevent 3 >/dev/null 2>&1 &")
+
+def _pin_window_to_dock_area():
+    # Оставляем слева 66px для постоянного док-бара Teyes/CarPlay
+    for _ in range(10):
+        time.sleep(0.5)
+        # Убираем максимизацию и ставим жесткие координаты
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b remove,maximized_vert,maximized_horz >/dev/null 2>&1 || true")
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,66,0,734,480 >/dev/null 2>&1 || true")
+
 def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     stop_all_active_apps()
     STATE["mode"] = mode_name
@@ -50,11 +75,13 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     max_sz = "800" if CONFIG.get("video_res") == "800x480" else "1280"
     fps = CONFIG.get("video_fps", 30)
     cmd = (
-        f"DISPLAY=:0 scrcpy --fullscreen --turn-screen-off --stay-awake "
-        f"--max-size={max_sz} --video-bit-rate=4M --max-fps={fps} "
+        f"DISPLAY=:0 scrcpy --window-title='CarLinkS8' --window-borderless --always-on-top "
+        f"--window-x=66 --window-y=0 --window-width=734 --window-height=480 "
+        f"--turn-screen-off --stay-awake --max-size={max_sz} --video-bit-rate=4M --max-fps={fps} "
         f">/tmp/scrcpy_carhub.log 2>&1 &"
     )
     os.system(cmd)
+    threading.Thread(target=_pin_window_to_dock_area, daemon=True).start()
 
 def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     url = url.strip()
@@ -82,11 +109,9 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     max_h = "480" if CONFIG.get("video_res") == "800x480" else "720"
     ytdl_fmt = f"bestvideo[height<={max_h}]+bestaudio/best[height<={max_h}]/best"
     cmd = (
-        f"DISPLAY=:0 mpv --fs --ontop --no-border "
-        f"--ytdl-format='{ytdl_fmt}' "
-        f"--input-ipc-server={MPV_IPC} "
-        f"--cache=yes --demuxer-max-bytes=32M "
-        f"'{url}' >/tmp/mpv_carhub.log 2>&1 &"
+        f"DISPLAY=:0 mpv --no-border --ontop --geometry=734x480+66+0 "
+        f"--ytdl-format='{ytdl_fmt}' --input-ipc-server={MPV_IPC} "
+        f"--cache=yes --demuxer-max-bytes=32M '{url}' >/tmp/mpv_carhub.log 2>&1 &"
     )
     os.system(cmd)
 
@@ -96,16 +121,14 @@ def _launch_camera_stream(dev, flip=False, is_front=False):
         vf_filters.append("hflip")
     if is_front and CONFIG.get("front_cam_lines", True):
         vf_filters.append(
-            "drawbox=x=140:y=360:w=520:h=4:color=red@0.85:t=fill,"
-            "drawbox=x=180:y=280:w=440:h=3:color=yellow@0.8:t=fill,"
-            "drawbox=x=220:y=200:w=360:h=3:color=green@0.75:t=fill,"
-            "drawbox=x=140:y=200:w=4:h=160:color=yellow@0.8:t=fill,"
-            "drawbox=x=656:y=200:w=4:h=160:color=yellow@0.8:t=fill"
+            "drawbox=x=120:y=360:w=494:h=4:color=red@0.85:t=fill,"
+            "drawbox=x=160:y=280:w=414:h=3:color=yellow@0.8:t=fill,"
+            "drawbox=x=200:y=200:w=334:h=3:color=green@0.75:t=fill"
         )
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
-    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_front else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
+    osd_title = "ПЕРЕДНИЙ БАМПЕР" if is_front else "КАМЕРА ОБГОНА"
     cmd = (
-        f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
+        f"DISPLAY=:0 mpv --no-border --ontop --geometry=734x480+66+0 --profile=low-latency --untimed "
         f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
         f"{vf_arg} av://v4l2:{dev} >/dev/null 2>&1 &"
     )

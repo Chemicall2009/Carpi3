@@ -1,7 +1,7 @@
 import os
 from flask import Blueprint, jsonify, render_template, request
 from core.state import CONFIG, DEFAULT_CONFIG, STATE, save_config
-from core.media_manager import mpv_cmd, play_native_video, switch_mode
+from core.media_manager import mpv_cmd, play_native_video, s8_touch_event, switch_mode
 from hardware.devices_mgr import (
     connect_wifi_async, disconnect_bt, enable_usb_tcpip_async,
     pair_bt_async, refresh_usb_devices, refresh_wifi_async,
@@ -158,4 +158,10 @@ def api_system(cmd="update"):
         os.system("sudo reboot &")
     elif cmd == "shutdown":
         os.system("sudo shutdown -h now &")
+    return jsonify({"ok": True})
+
+@api_bp.route("/api/s8/touch", methods=["POST"])
+def api_s8_touch():
+    d = request.get_json(silent=True) or {}
+    s8_touch_event(d.get("action", "tap"), d.get("x", 400), d.get("y", 240), d.get("x2", 400), d.get("y2", 240))
     return jsonify({"ok": True})
