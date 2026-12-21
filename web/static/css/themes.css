@@ -1,24 +1,107 @@
+/* 1. Toyota Amber (Тёплый OLED) */
 :root, [data-theme="amber"] {
-  --bg: #07080c; --header-bg: #0d0f17; --card-bg: linear-gradient(145deg, #121520, #0d0f17);
-  --panel-bg: #10131c; --border: #222738; --accent: #f5b82e; --accent-fg: #07080c;
-  --accent-glow: rgba(245, 184, 46, 0.22); --tag-bg: rgba(245, 184, 46, 0.14);
-  --text: #f5f5f7; --muted: #8c92a6; --radius: 16px;
+  --bg: radial-gradient(circle at top right, #1a1307 0%, #07080c 60%);
+  --header-bg: rgba(13, 15, 23, 0.92);
+  --card-bg: linear-gradient(145deg, #161924 0%, #0c0e15 100%);
+  --panel-bg: #10131c;
+  --border: #262b3d;
+  --accent: #f5b82e;
+  --accent-2: #fb923c;
+  --accent-fg: #07080c;
+  --accent-glow: rgba(245, 184, 46, 0.28);
+  --tag-bg: rgba(245, 184, 46, 0.16);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --radius: 16px;
+  --top-stripe: linear-gradient(90deg, #f5b82e, #ea580c);
 }
+
+/* 2. Lexus F-Sport (Карбон + Алый Тахометр) */
 [data-theme="lexus"] {
-  --bg: #09090b; --header-bg: #121216; --card-bg: linear-gradient(135deg, #18181f 0%, #0e0e12 100%);
-  --panel-bg: #131318; --border: #2c2c35; --accent: #e11d48; --accent-fg: #ffffff;
-  --accent-glow: rgba(225, 29, 72, 0.28); --tag-bg: rgba(225, 29, 72, 0.16);
-  --text: #fafafa; --muted: #a1a1aa; --radius: 10px;
+  --bg: radial-gradient(circle at 80% 10%, #240910 0%, #09090b 65%);
+  --header-bg: #111114;
+  --card-bg: linear-gradient(135deg, #1c1c22 0%, #0d0d10 100%);
+  --panel-bg: #131317;
+  --border: #32323b;
+  --accent: #f43f5e;
+  --accent-2: #e2e8f0;
+  --accent-fg: #ffffff;
+  --accent-glow: rgba(244, 63, 94, 0.35);
+  --tag-bg: rgba(244, 63, 94, 0.18);
+  --text: #ffffff;
+  --muted: #a1a1aa;
+  --radius: 8px;
+  --top-stripe: linear-gradient(90deg, #f43f5e, #9f1239, #e2e8f0);
 }
+
+/* 3. Tesla Cyber OS (Стеклянный графит + Ледяной неон) */
 [data-theme="tesla"] {
-  --bg: #0a0e14; --header-bg: #0f151f; --card-bg: linear-gradient(180deg, #141c28, #0f151f);
-  --panel-bg: #111822; --border: #1e293b; --accent: #38bdf8; --accent-fg: #061018;
-  --accent-glow: rgba(56, 189, 248, 0.25); --tag-bg: rgba(56, 189, 248, 0.15);
-  --text: #f8fafc; --muted: #94a3b8; --radius: 18px;
+  --bg: radial-gradient(circle at 20% 0%, #0c2438 0%, #080c12 70%);
+  --header-bg: rgba(15, 23, 36, 0.9);
+  --card-bg: linear-gradient(160deg, #162233 0%, #0d141f 100%);
+  --panel-bg: #101926;
+  --border: #1e324a;
+  --accent: #38bdf8;
+  --accent-2: #818cf8;
+  --accent-fg: #041019;
+  --accent-glow: rgba(56, 189, 248, 0.32);
+  --tag-bg: rgba(56, 189, 248, 0.16);
+  --text: #f0f9ff;
+  --muted: #7dd3fc;
+  --radius: 20px;
+  --top-stripe: linear-gradient(90deg, #38bdf8, #818cf8);
 }
+
+/* 4. Toyota Hybrid ECO (Изумруд + Поток рекуперации) */
 [data-theme="hybrid"] {
-  --bg: #040d0c; --header-bg: #081715; --card-bg: linear-gradient(145deg, #0c221f, #071412);
-  --panel-bg: #091a18; --border: #153631; --accent: #10b981; --accent-fg: #03120e;
-  --accent-glow: rgba(16, 185, 129, 0.25); --tag-bg: rgba(16, 185, 129, 0.16);
-  --text: #ecfdf5; --muted: #6ee7b7; --radius: 16px;
+  --bg: radial-gradient(circle at top left, #062923 0%, #030c0b 65%);
+  --header-bg: #071916;
+  --card-bg: linear-gradient(145deg, #0d2b26 0%, #061613 100%);
+  --panel-bg: #081e1a;
+  --border: #16443c;
+  --accent: #10b981;
+  --accent-2: #34d399;
+  --accent-fg: #02120d;
+  --accent-glow: rgba(16, 185, 129, 0.32);
+  --tag-bg: rgba(16, 185, 129, 0.18);
+  --text: #ecfdf5;
+  --muted: #6ee7b7;
+  --radius: 16px;
+  --top-stripe: linear-gradient(90deg, #10b981, #06b6d4);
+}
+
+/* 5. BMW M-Sport (Тёмный кобальт + Триколор M) */
+[data-theme="bmw"] {
+  --bg: radial-gradient(circle at 85% 15%, #0c1d42 0%, #050811 65%);
+  --header-bg: #091021;
+  --card-bg: linear-gradient(145deg, #101c38 0%, #080f20 100%);
+  --panel-bg: #0b1429;
+  --border: #1d315c;
+  --accent: #3b82f6;
+  --accent-2: #ef4444;
+  --accent-fg: #ffffff;
+  --accent-glow: rgba(59, 130, 246, 0.35);
+  --tag-bg: rgba(59, 130, 246, 0.2);
+  --text: #eff6ff;
+  --muted: #93c5fd;
+  --radius: 12px;
+  --top-stripe: linear-gradient(90deg, #38bdf8 0%, #1d4ed8 50%, #ef4444 100%);
+}
+
+/* 6. Synthwave / Retrowave (Ночной неон + Фуксия) */
+[data-theme="synth"] {
+  --bg: radial-gradient(circle at 50% 0%, #260d42 0%, #0b0514 70%);
+  --header-bg: #140924;
+  --card-bg: linear-gradient(145deg, #1f0e38 0%, #10071f 100%);
+  --panel-bg: #160a29;
+  --border: #3b1d66;
+  --accent: #e879f9;
+  --accent-2: #22d3ee;
+  --accent-fg: #120422;
+  --accent-glow: rgba(232, 121, 249, 0.35);
+  --tag-bg: rgba(232, 121, 249, 0.18);
+  --text: #fdf4ff;
+  --muted: #d8b4fe;
+  --radius: 14px;
+  --top-stripe: linear-gradient(90deg, #22d3ee, #e879f9, #f43f5e);
 }

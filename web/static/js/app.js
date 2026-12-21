@@ -1,6 +1,6 @@
 let inSettings = false, curCfg = {}, inputsInitialized = false;
-const THEMES = ['amber', 'lexus', 'tesla', 'hybrid'];
-const BADGES = { amber: 'NOAH ZWR80', lexus: 'LEXUS F-SPORT', tesla: 'TESLA CYBER OS', hybrid: 'HYBRID SYNERGY' };
+const THEMES = ['amber', 'lexus', 'tesla', 'hybrid', 'bmw', 'synth'];
+const BADGES = { amber: 'NOAH ZWR80', lexus: 'LEXUS F-SPORT', tesla: 'TESLA CYBER OS', hybrid: 'HYBRID SYNERGY', bmw: 'BMW M-SPORT', synth: 'CYBER NEON' };
 setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }, 1000);
 function applyThemeLocal(t) {
   if (!THEMES.includes(t)) t = 'amber';

@@ -7,9 +7,11 @@ from core.state import CONFIG, STATE, save_config
 
 THEME_COLORS = {
     "amber": "#f5b82e",
-    "lexus": "#e11d48",
+    "lexus": "#f43f5e",
     "tesla": "#38bdf8",
-    "hybrid": "#10b981"
+    "hybrid": "#10b981",
+    "bmw": "#3b82f6",
+    "synth": "#e879f9"
 }
 
 def push_wled_state():
