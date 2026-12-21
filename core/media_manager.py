@@ -8,8 +8,9 @@ from core.state import CONFIG, STATE, save_config
 
 MPV_IPC = "/tmp/mpv_carhub.sock"
 
+# Строго Яндекс Навигатор
 S8_PACKAGES = {
-    "navi": ["ru.yandex.yandexnavi", "ru.yandex.yandexmaps"],
+    "navi": ["ru.yandex.yandexnavi"],
     "vk_s8": ["com.vk.vkvideo", "com.vkontakte.android"],
     "movix_s8": ["ru.ertelecom.tv", "ru.domru.tv"],
     "yt_s8": ["com.google.android.youtube"]
@@ -42,7 +43,6 @@ def _get_s8_adb_target():
         if lines:
             subprocess.run(["adb", "-s", lines[0], "tcpip", "5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        # Retry check
         out2 = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
         lines2 = [l.split()[0] for l in out2.splitlines()[1:] if "\tdevice" in l]
         for dev in lines2:
@@ -51,24 +51,16 @@ def _get_s8_adb_target():
     return f"-s {lines[0]}" if lines else ""
 
 def _ensure_s8_adb():
-    return _get_s8_adb_target()
+    _get_s8_adb_target()
 
 def s8_touch_event(action, x=640, y=360, x2=640, y2=360):
     target = _get_s8_adb_target()
-    if not target: return
-    
     src_w = 800.0 if float(x) <= 800 and float(x2) <= 800 and CONFIG.get("touch_legacy_800") else 1280.0
     src_h = 480.0 if src_w == 800.0 else 720.0
-    
-    # Map to S8 logical resolution (approximate for swipe accuracy)
-    dst_w = 1480.0 
-    dst_h = 720.0
-    
-    sx = int(float(x) * dst_w / src_w)
-    sy = int(float(y) * dst_h / src_h)
-    sx2 = int(float(x2) * dst_w / src_w)
-    sy2 = int(float(y2) * dst_h / src_h)
-
+    sx = int(float(x) * 1480.0 / src_w)
+    sy = int(float(y) * 720.0 / src_h)
+    sx2 = int(float(x2) * 1480.0 / src_w)
+    sy2 = int(float(y2) * 720.0 / src_h)
     if action in ("tap", "click"):
         os.system(f"adb {target} shell input tap {sx} {sy} >/dev/null 2>&1 &")
     elif action == "swipe":
@@ -86,7 +78,6 @@ def s8_touch_event(action, x=640, y=360, x2=640, y2=360):
         os.system(f"adb {target} shell input keyevent {kmap[action]} >/dev/null 2>&1 &")
 
 def _pin_window_to_dock_area():
-    # Выводим окно CarLinkS8 поверх Chromium Kiosk в левую область 780x580+16+68
     for _ in range(12):
         time.sleep(0.35)
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b remove,maximized_vert,maximized_horz >/dev/null 2>&1 || true")
@@ -104,24 +95,16 @@ def toggle_fullscreen_dock():
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,16,68,780,580 >/dev/null 2>&1 &")
 
 def _launch_android_pkg(target, pkg):
-    # Пробуем найти точную Main Activity пакета и запустить через am start
     res = subprocess.run(
         f"adb {target} shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {pkg}",
         shell=True, capture_output=True, text=True
     ).stdout.strip().splitlines()
-    
-    launched = False
-    if res:
-        for line in res:
-            if "/" in line and pkg in line:
-                comp = line.strip()
-                os.system(f"adb {target} shell am start -n {comp} >/dev/null 2>&1 &")
-                launched = True
-                break
-    
-    if not launched:
-        # Резервный запуск через monkey
-        os.system(f"adb {target} shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
+    if res and "/" in res[-1]:
+        comp = res[-1].strip()
+        os.system(f"adb {target} shell am start -n {comp} >/dev/null 2>&1 &")
+        return True
+    os.system(f"adb {target} shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
+    return True
 
 def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     stop_all_active_apps()
@@ -130,22 +113,27 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     target = _get_s8_adb_target()
 
     if not target:
-        STATE["adb_status"] = "Ошибка: S8 не найден в ADB"
+        STATE["adb_status"] = "Ошибка: S8 не найден в ADB (подключите USB или Wi-Fi :5555)"
         return
 
-    STATE["adb_status"] = f"Трансляция S8 ({target.replace('-s ', '')})"
-    os.system(f"adb {target} shell input keyevent 224 >/dev/null 2>&1 || true")  # Будим экран S8
+    os.system(f"adb {target} shell input keyevent 224 >/dev/null 2>&1 || true")
 
+    launched = False
     for pkg in S8_PACKAGES.get(app_key, []):
         res = subprocess.run(f"adb {target} shell pm path {pkg}", shell=True, capture_output=True, text=True)
         if "package:" in res.stdout:
             _launch_android_pkg(target, pkg)
+            launched = True
             break
 
+    if app_key == "navi" and not launched:
+        STATE["adb_status"] = "Ошибка: Яндекс Навигатор (ru.yandex.yandexnavi) не установлен на S8"
+        return
+
+    STATE["adb_status"] = f"Трансляция S8 ({target.replace('-s ', '')})"
     fps = CONFIG.get("video_fps", 30)
-    serial_flag = target if target else ""
     cmd = (
-        f"DISPLAY=:0 scrcpy {serial_flag} --window-title='CarLinkS8' --window-borderless --always-on-top "
+        f"DISPLAY=:0 scrcpy {target} --window-title='CarLinkS8' --window-borderless --always-on-top "
         f"--window-x=16 --window-y=68 --window-width=780 --window-height=580 "
         f"--turn-screen-off --stay-awake --max-size=1280 --video-bit-rate=6M --max-fps={fps} "
         f">/tmp/scrcpy_carhub.log 2>&1 &"
