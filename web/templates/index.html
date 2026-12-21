@@ -2,46 +2,41 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>CarLink Remote</title>
-
+<title>DriveOS HD · Noah NSZN-Z66T</title>
 <style>
-/* 1. Obsidian Carbon */
+/* --- THEMES --- */
 :root, [data-theme="obsidian"] {
   --bg: #090b10; --surface: #121620; --surface-2: #181d2a; --border: #252c3d;
   --accent: #38bdf8; --accent-fg: #061018; --accent-soft: rgba(56, 189, 248, 0.16);
   --text: #f8fafc; --muted: #94a3b8; --good: #22c55e; --warn: #f59e0b;
 }
-/* 2. Nordic Daylight */
 [data-theme="nordic"] {
   --bg: #eef2f6; --surface: #ffffff; --surface-2: #e2e8f0; --border: #cbd5e1;
   --accent: #0284c7; --accent-fg: #ffffff; --accent-soft: rgba(2, 132, 199, 0.12);
   --text: #0f172a; --muted: #475569; --good: #16a34a; --warn: #d97706;
 }
-/* 3. Emerald Hybrid */
 [data-theme="emerald"] {
   --bg: #050f0d; --surface: #0b1f1b; --surface-2: #112b26; --border: #1d443c;
   --accent: #10b981; --accent-fg: #03140e; --accent-soft: rgba(16, 185, 129, 0.18);
   --text: #ecfdf5; --muted: #6ee7b7; --good: #34d399; --warn: #fbbf24;
 }
-/* 4. Toyota Amber */
 [data-theme="amber"] {
   --bg: #0a0806; --surface: #16120e; --surface-2: #211b14; --border: #382d20;
   --accent: #f59e0b; --accent-fg: #0a0806; --accent-soft: rgba(245, 158, 11, 0.18);
   --text: #fffbeb; --muted: #fcd34d; --good: #22c55e; --warn: #ef4444;
 }
-/* 5. Violet Lounge */
 [data-theme="violet"] {
   --bg: #0b0714; --surface: #150e26; --surface-2: #1f1538; --border: #362461;
   --accent: #a855f7; --accent-fg: #ffffff; --accent-soft: rgba(168, 85, 247, 0.18);
   --text: #faf5ff; --muted: #c084fc; --good: #22c55e; --warn: #f59e0b;
 }
-/* 6. Titanium Sport */
 [data-theme="titanium"] {
   --bg: #0c0d0f; --surface: #16181c; --surface-2: #202329; --border: #32363f;
   --accent: #f43f5e; --accent-fg: #ffffff; --accent-soft: rgba(244, 63, 94, 0.18);
   --text: #f4f4f5; --muted: #a1a1aa; --good: #22c55e; --warn: #f59e0b;
 }
 
+/* --- BASE LAYOUT 1280x720 --- */
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
 body {
   width: 1280px; height: 720px; overflow: hidden;
@@ -50,8 +45,6 @@ body {
   display: flex; flex-direction: column; justify-content: space-between;
   padding: 12px 16px; transition: background 0.2s, color 0.2s;
 }
-
-/* Верхний статус-бар DriveOS HD */
 .top-bar {
   height: 46px; background: var(--surface); border: 1px solid var(--border);
   border-radius: 13px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center;
@@ -68,11 +61,7 @@ body {
 .stat-badge { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
 .stat-badge.ok { color: var(--good); }
 
-/* Основной Split-Screen экран 1280x720 */
-.split-main {
-  height: 580px; display: grid; grid-template-columns: 780px 1fr; gap: 12px; margin: 8px 0;
-}
-
+.split-main { height: 580px; display: grid; grid-template-columns: 780px 1fr; gap: 12px; margin: 8px 0; }
 .nav-stage {
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
   padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
@@ -92,7 +81,6 @@ body {
   background: var(--surface-2); border-radius: 11px; padding: 10px 16px; font-size: 13px;
 }
 
-/* Правая панель виджетов */
 .widget-panel {
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
   padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
@@ -103,7 +91,6 @@ body {
   color: var(--muted); cursor: pointer;
 }
 .w-tab.active { background: var(--accent); color: var(--accent-fg); }
-
 .w-body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px; }
 .w-view { display: none; flex-direction: column; height: 100%; gap: 8px; }
 .w-view.active { display: flex; }
@@ -142,7 +129,6 @@ body {
   background: var(--surface-2); border-radius: 9px;
 }
 
-/* Нижний док-бар DriveOS HD */
 .bottom-dock {
   height: 54px; background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center;
@@ -160,7 +146,7 @@ body {
 .dn-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .remote-hint { font-size: 12px; color: var(--muted); font-weight: 700; }
 
-/* Полнофункциональный экран настроек DriveOS HD */
+/* --- SETTINGS OVERLAY --- */
 .settings-overlay {
   display: none; height: 580px; margin: 8px 0;
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -198,184 +184,518 @@ body {
   background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px;
 }
 .swatch { width: 32px; height: 32px; border-radius: 8px; border: 2px solid #fff3; cursor: pointer; }
-
 </style>
 </head>
 <body data-theme="obsidian">
-<div class="dock">
-    <div class="dock-clock" id="clock">12:00</div>
-    <div class="dock-items">
-        <div class="dock-btn active" id="dnav-0" onclick="goNav()">
-            <svg class="ic" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-            <span class="lbl">Навигатор</span>
-        </div>
-        <div class="dock-btn" id="dnav-1" onclick="openWidget(1)">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
-            <span class="lbl">Музыка</span>
-        </div>
-        <div class="dock-btn" id="dnav-2" onclick="openWidget(2)">
-            <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
-            <span class="lbl">Видео</span>
-        </div>
-        <div class="dock-btn" id="dnav-3" onclick="openWidget(3)">
-            <svg class="ic" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg>
-            <span class="lbl">Гибрид</span>
-        </div>
-    </div>
-    <div class="dock-quick">
-        <div class="dq-btn" onclick="changeVol(-5)">-</div>
-        <div class="dq-btn" onclick="changeVol(5)">+</div>
-    </div>
-    <div class="dock-status">
-        <div class="dot-pill" id="st-wled">WLED</div>
-        <div class="dot-pill ok" id="st-s8">S8</div>
-        <div class="dock-btn" id="dnav-set" onclick="toggleSettings()" style="width:40px; height:40px; margin-top:5px;">
-            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-        </div>
-    </div>
-</div>
 
-<div class="workspace">
-    <div class="cockpit-bar">
-        <div class="brand-title">TOYOTA NOAH <span style="font-weight:400; opacity:0.7;">ZWR80</span></div>
-        <div class="bar-pills">
-            <div class="pill" id="st-cpu">CPU: --°C</div>
-            <div class="pill" id="st-ver">v2.8</div>
-        </div>
+  <!-- ВЕРХНИЙ СТАТУС-БАР -->
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="logo">DriveOS HD · NOAH NSZN-Z66T</div>
+      <div class="theme-pills">
+        <span class="t-pill active" id="thm-obsidian" onclick="setTheme('obsidian')">Obsidian</span>
+        <span class="t-pill" id="thm-nordic" onclick="setTheme('nordic')">Nordic</span>
+        <span class="t-pill" id="thm-emerald" onclick="setTheme('emerald')">Emerald</span>
+        <span class="t-pill" id="thm-amber" onclick="setTheme('amber')">Amber</span>
+        <span class="t-pill" id="thm-violet" onclick="setTheme('violet')">Violet</span>
+        <span class="t-pill" id="thm-titanium" onclick="setTheme('titanium')">Titanium</span>
+      </div>
     </div>
+    <div class="top-right">
+      <div class="stat-badge" id="st-s8">S8: --</div>
+      <div class="stat-badge" id="st-cpu">CPU --°C</div>
+      <div class="top-clock" id="clock">15:36</div>
+    </div>
+  </header>
 
-    <div id="view-main" style="display:grid; grid-template-columns:1.36fr 1fr; gap:10px; flex:1; margin:9px 0;">
-        <!-- Apps Grid -->
-        <div class="apps-col" style="display:grid; grid-template-columns:repeat(2,1fr); gap:9px;">
-             <div class="tile" onclick="goNav()">
-                <div class="tile-top"><span class="tile-tag">NAVI</span><div class="tile-ico"><svg class="ic" viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg></div></div>
-                <div><div class="tile-title">Яндекс Навигатор</div><div class="tile-sub">Трансляция S8</div></div>
-            </div>
-            <div class="tile" onclick="fetch('/api/mode/aa?sub=usb',{method:'POST'})">
-                <div class="tile-top"><span class="tile-tag">AA</span><div class="tile-ico"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect></svg></div></div>
-                <div><div class="tile-title">Android Auto</div><div class="tile-sub">OpenAuto Pro</div></div>
-            </div>
-            <div class="tile" onclick="fetch('/api/mode/vk_s8',{method:'POST'})">
-                <div class="tile-top"><span class="tile-tag">VK</span><div class="tile-ico"><svg class="ic" viewBox="0 0 24 24"><path d="M15 22H9a7 7 0 0 1-7-7V9a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7v6a7 7 0 0 1-7 7z"></path></svg></div></div>
-                <div><div class="tile-title">VK Видео</div><div class="tile-sub">S8 Stream</div></div>
-            </div>
-            <div class="tile" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">
-                <div class="tile-top"><span class="tile-tag" style="color:#ef4444">CAM</span><div class="tile-ico"><svg class="ic" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg></div></div>
-                <div><div class="tile-title">Камера Обгона</div><div class="tile-sub">GPIO 22 + HUD</div></div>
-            </div>
+  <!-- ОСНОВНОЙ ЭКРАН -->
+  <div id="view-main" class="split-main" style="display:grid;">
+    <!-- Левая часть: Окно S8 -->
+    <div class="nav-stage">
+      <div class="nav-header">
+        <div style="font-size:14px; font-weight:700; color:var(--accent);">ЯНДЕКС НАВИГАТОР · GALAXY S8</div>
+        <div style="display:flex; gap:6px;">
+          <button class="launch-btn" style="padding:6px 12px; font-size:12px;" onclick="fetch('/api/s8/fullscreen',{method:'POST'})">⛶ Весь экран</button>
+          <button class="launch-btn" style="padding:6px 12px; font-size:12px; background:var(--surface-2); color:var(--text);" onclick="fetch('/api/mode/dash',{method:'POST'})">✕ Закрыть</button>
         </div>
+      </div>
+      
+      <div class="nav-hero">
+        <div style="font-size:60px;">🧭</div>
+        <div style="font-size:18px; font-weight:700;">Яндекс Навигатор</div>
+        <div style="font-size:13px; color:var(--muted); max-width:400px;">Прямой запуск ru.yandex.yandexnavi с Galaxy S8</div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="launch-btn" onclick="goNav()">Открыть Навигатор</button>
+        </div>
+      </div>
 
-        <!-- Hybrid Widget -->
-        <div class="car-widget">
-            <div class="hyb-top">
-                <span id="obd-lbl">Гибрид · EV / Демо</span>
-                <span id="s8-bat">Galaxy S8: --%</span>
-            </div>
-            <div class="soc-row">
-                <span style="font-size:9px; color:var(--muted); width:30px;">SOC</span>
-                <div class="soc-segments" id="soc-segs">
-                    <div class="soc-seg"></div><div class="soc-seg"></div><div class="soc-seg"></div><div class="soc-seg"></div>
-                    <div class="soc-seg"></div><div class="soc-seg"></div><div class="soc-seg"></div><div class="soc-seg"></div>
-                </div>
-                <span id="obd-soc" style="font-size:11px; font-weight:700; color:var(--accent); width:35px; text-align:right;">64%</span>
-            </div>
-            <div class="flow-wrap">
-                <span>CHG</span>
-                <div class="flow-track"><div class="flow-center"></div><div class="flow-fill" id="flow-fill" style="left: 50%; width: 0%;"></div></div>
-                <span>PWR</span>
-            </div>
-            <div class="obd-grid">
-                <div><div class="obd-item-lbl">ВВБ</div><div class="obd-item-val" id="obd-hv-volt">205V</div></div>
-                <div><div class="obd-item-lbl">ДВС/ИНВ</div><div class="obd-item-val" id="obd-temp">82°/39°</div></div>
-                <div><div class="obd-item-lbl">T° ВВБ</div><div class="obd-item-val" id="obd-hv-temp">26°C</div></div>
-                <div><div class="obd-item-lbl">12В</div><div class="obd-item-val" id="obd-volt">14.1V</div></div>
-            </div>
-        </div>
+      <div class="nav-footer">
+        <div id="adb-banner-stat">Окно вывода Galaxy S8 (HD 780×580)</div>
+        <div style="color:var(--muted);">Нажмите «Открыть Навигатор» или выберите мультимедиа со смартфона</div>
+      </div>
     </div>
 
-    <!-- Media Bar -->
-    <div class="media-bar">
-        <div class="media-left">
-            <div class="eq-bars" id="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-            <div class="track-info">
-                <div class="track-name" id="m-title">Нет активного трека</div>
-                <div class="track-art" id="m-artist">Яндекс Музыка · Galaxy S8</div>
+    <!-- Правая часть: Виджеты -->
+    <div class="widget-panel">
+      <div class="w-tabs">
+        <div class="w-tab active" id="wtab-0" onclick="openWidget(0)">Музыка</div>
+        <div class="w-tab" id="wtab-1" onclick="openWidget(1)">Видео</div>
+        <div class="w-tab" id="wtab-2" onclick="openWidget(2)">Гибрид</div>
+        <div class="w-tab" id="wtab-3" onclick="openWidget(3)">Диагн.</div>
+      </div>
+
+      <div class="w-body">
+        <!-- Виджет 1: Музыка -->
+        <div class="w-view active" id="wbody-0">
+          <div class="album-card">
+            <div class="album-art">ЯМ</div>
+            <div style="overflow:hidden;">
+              <div style="font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="m-title">Нет активного трека</div>
+              <div style="font-size:12px; color:var(--muted);" id="m-artist">Яндекс Музыка · Galaxy S8</div>
             </div>
+          </div>
+          <div class="player-ctrls">
+            <button class="p-btn" onclick="mediaCmd('prev')">⏮</button>
+            <button class="p-btn main" onclick="mediaCmd('playpause')">⏯</button>
+            <button class="p-btn" onclick="mediaCmd('next')">⏭</button>
+            <button class="p-btn" onclick="mediaCmd('like')">♥</button>
+            <button class="p-btn" onclick="mediaCmd('alice')">🎙 Алиса</button>
+          </div>
+          <div style="font-size:11px; color:var(--muted); text-align:center;">Аудиовыход: HDMI / BT A2DP</div>
         </div>
-        <div class="media-btns">
-            <button class="m-btn" onclick="mediaCmd('prev')"><svg class="ic-sm" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg></button>
-            <button class="m-btn play" onclick="mediaCmd('playpause')"><svg class="ic-sm" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></button>
-            <button class="m-btn" onclick="mediaCmd('next')"><svg class="ic-sm" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg></button>
-            <button class="m-btn" onclick="mediaCmd('alice')"><svg class="ic-sm" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg></button>
+
+        <!-- Виджет 2: Видео -->
+        <div class="w-view" id="wbody-1">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="launch-btn" onclick="fetch('/api/mode/vk_s8',{method:'POST'})">VK Видео (S8)</button>
+            <button class="launch-btn" onclick="fetch('/api/mode/movix_s8',{method:'POST'})">Movix ТВ (S8)</button>
+            <button class="launch-btn" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">Камера обгона</button>
+            <button class="launch-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Передний бампер</button>
+          </div>
+          <div style="margin-top:auto;">
+             <input type="text" id="inp-vid-url" placeholder="Ссылка MPV..." style="width:100%; padding:8px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:8px; margin-bottom:8px;">
+             <button class="launch-btn" style="width:100%;" onclick="playCustomUrl()">▶ Запустить поток</button>
+          </div>
         </div>
+
+        <!-- Виджет 3: Гибрид -->
+        <div class="w-view" id="wbody-2">
+          <div class="hyb-badge">
+            <span>Гибрид · EV / ZWR80</span>
+            <span id="obd-soc">64% ВВБ</span>
+          </div>
+          <div class="flow-nodes">
+            <div class="f-node"><div class="f-node-t">ДВС 1.8</div><div class="f-node-v" id="obd-ice">82°C</div></div>
+            <div class="f-node"><div class="f-node-t">ВВБ ВОЛЬТ</div><div class="f-node-v" id="obd-hv-volt">205V</div></div>
+            <div class="f-node"><div class="f-node-t">ТОК ВВБ</div><div class="f-node-v" id="obd-curr">-4.5A</div></div>
+          </div>
+          <div class="flow-nodes" style="margin-top:8px;">
+             <div class="f-node"><div class="f-node-t">Температура ВВБ</div><div class="f-node-v" id="obd-hv-temp">26°C</div></div>
+             <div class="f-node"><div class="f-node-t">Инвертор / Конвертер</div><div class="f-node-v" id="obd-inv">39°C</div></div>
+          </div>
+        </div>
+
+        <!-- Виджет 4: Диагностика -->
+        <div class="w-view" id="wbody-3">
+          <div class="diag-ok">
+            <span>Системы в норме · OBD-II</span>
+            <span>0 DTC</span>
+          </div>
+          <div class="diag-list">
+            <div class="d-row"><span>Бортсеть АКБ 12В</span><span id="obd-volt">14.1 В</span></div>
+            <div class="d-row"><span>ОЖ ДВС / Инвертор</span><span id="obd-temp">82° / 39°</span></div>
+            <div class="d-row"><span>Подсветка дверей WLED</span><span id="st-wled">Активна</span></div>
+          </div>
+          <div style="margin-top:auto; display:flex; gap:8px;">
+             <button class="launch-btn" style="flex:1; font-size:12px;" onclick="sysCmd('update')">⬇ Git Update</button>
+             <button class="launch-btn" style="flex:1; font-size:12px; background:#ef4444; color:white;" onclick="sysCmd('reboot')">Рестарт</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН НАСТРОЕК -->
+  <div id="view-settings" class="settings-overlay">
+    <div class="s-tabs">
+      <div class="s-tab active" id="stab-0" onclick="setSettingsTab(0)">1. Устройства</div>
+      <div class="s-tab" id="stab-1" onclick="setSettingsTab(1)">2. Видеоцентр</div>
+      <div class="s-tab" id="stab-2" onclick="setSettingsTab(2)">3. Темы/WLED</div>
+      <div class="s-tab" id="stab-3" onclick="setSettingsTab(3)">4. Звук/Камеры</div>
+      <div class="s-tab" id="stab-4" onclick="setSettingsTab(4)">5. Expert</div>
     </div>
 
-    <!-- Settings Overlay -->
-    <div class="settings-overlay" id="view-settings">
-        <div class="s-tabs">
-            <div class="s-tab active" id="stab-0" onclick="setSettingsTab(0)">Устройства</div>
-            <div class="s-tab" id="stab-1" onclick="setSettingsTab(1)">Видео / MPV</div>
-            <div class="s-tab" id="stab-2" onclick="setSettingsTab(2)">Темы и WLED</div>
-            <div class="s-tab" id="stab-3" onclick="setSettingsTab(3)">Звук и Камеры</div>
-            <div class="s-tab" id="stab-4" onclick="setSettingsTab(4)">Expert (1001)</div>
+    <div class="s-pane">
+      <!-- Tab 0: Devices -->
+      <div id="spane-0" style="display:flex; flex-direction:column; gap:8px; height:100%;">
+        <div class="sub-pills" style="display:flex; gap:6px; margin-bottom:8px;">
+          <div class="chip amber" id="dsub-usb" onclick="setDevSub('usb')">🔌 Провод</div>
+          <div class="chip" id="dsub-wifi" onclick="setDevSub('wifi')">📶 Wi-Fi</div>
+          <div class="chip" id="dsub-bt" onclick="setDevSub('bt')">🔵 Bluetooth</div>
         </div>
+        <div id="dpane-usb" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Подключение Galaxy S8 (ADB для Навигатора и Видео)</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div>
+            <div class="s-ctrl">
+              <div class="chip" onclick="fetch('/api/usb/refresh',{method:'POST'})">🔄 Обновить</div>
+              <div class="chip amber" onclick="fetch('/api/usb/tcpip',{method:'POST'})">USB → Wi-Fi (:5555)</div>
+            </div>
+          </div>
+          <div class="list-box" id="usb-list"></div>
+        </div>
+        <div id="dpane-wifi" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Сеть Wi-Fi: <span id="wifi-cur">--</span></div><div class="s-sub">Введите пароль и выберите сеть</div></div>
+            <div class="s-ctrl"><div class="chip" onclick="fetch('/api/wifi/scan',{method:'POST'})">🔄 Сканировать</div></div>
+          </div>
+          <div class="list-box" id="wifi-list"></div>
+          <input type="password" id="inp-wifi-pwd" placeholder="Пароль" class="s-inp" style="margin-top:5px;">
+        </div>
+        <div id="dpane-bt" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Сопряжение BT-пульта Smart TV и ELM327 OBD2</div><div class="s-sub">Переведите пульт в режим поиска</div></div>
+            <div class="chip amber" onclick="fetch('/api/bt/scan',{method:'POST'})">🔍 Поиск Bluetooth</div>
+          </div>
+          <div class="list-box" id="bt-list"></div>
+        </div>
+      </div>
 
-        <!-- Tab 0: Devices -->
-        <div class="s-pane" id="spane-0">
-            <div class="sub-pills">
-                <button class="chip amber" id="dsub-usb" onclick="setDevSub('usb')">Провод (USB)</button>
-                <button class="chip" id="dsub-wifi" onclick="setDevSub('wifi')">Wi-Fi</button>
-                <button class="chip" id="dsub-bt" onclick="setDevSub('bt')">Bluetooth</button>
-            </div>
-            <div id="dpane-usb" style="display:flex; flex-direction:column; gap:8px;">
-                <div class="s-row"><div><div class="s-lbl">Подключение Galaxy S8</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div><div class="s-ctrl"><button class="chip" onclick="fetch('/api/usb/refresh',{method:'POST'})">Обновить</button></div></div>
-                <div class="list-box" id="usb-list"><div class="list-item">Подключите кабель...</div></div>
-            </div>
-            <div id="dpane-wifi" style="display:none; flex-direction:column; gap:8px;">
-                <div class="s-row"><div><div class="s-lbl">Сеть Wi-Fi: <span id="wifi-cur">--</span></div></div><div class="s-ctrl"><input type="password" id="inp-wifi-pwd" placeholder="Пароль"><button class="chip" onclick="fetch('/api/wifi/scan',{method:'POST'})">Скан</button></div></div>
-                <div class="list-box" id="wifi-list"></div>
-            </div>
-            <div id="dpane-bt" style="display:none; flex-direction:column; gap:8px;">
-                <div class="s-row"><div><div class="s-lbl">Сопряжение BT</div><div class="s-sub" id="bt-scan-lbl">Режим поиска</div></div><button class="chip" onclick="fetch('/api/bt/scan',{method:'POST'})">Поиск</button></div>
-                <div class="list-box" id="bt-list"></div>
-            </div>
+      <!-- Tab 1: Video -->
+      <div id="spane-1" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Прямой запуск видеопотока в MPV (1280×720)</div></div>
         </div>
+        <div class="s-ctrl">
+          <input type="text" id="inp-vid-url-set" placeholder="https://..." class="s-inp" style="flex:1;">
+          <div class="chip amber" onclick="playFromSettings()">▶ Смотреть</div>
+        </div>
+        <div class="s-row" style="margin-top:10px;">
+          <div><div class="s-lbl">Плейлист IPTV / Movix (.m3u8)</div></div>
+          <input type="text" id="inp-iptv-url" placeholder="http://..." class="s-inp" onchange="saveCfg({iptv_playlist_url:this.value})">
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Управление плеером MPV</div><div class="s-sub" id="lbl-player-title">Готов</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="playerCmd('back')">-15 сек</div>
+            <div class="chip amber" onclick="playerCmd('pause')">Пауза</div>
+            <div class="chip" onclick="playerCmd('fwd')">+15 сек</div>
+            <div class="chip red" onclick="playerCmd('stop')">Стоп</div>
+          </div>
+        </div>
+      </div>
 
-        <!-- Tab 1: Video -->
-        <div class="s-pane" id="spane-1" style="display:none;">
-            <div class="s-row"><div><div class="s-lbl">Прямой запуск видеопотока в MPV (1280×720)</div></div><div class="s-ctrl"><input type="text" id="inp-vid-url-set" placeholder="https://..."><button class="chip amber" onclick="playFromSettings()">▶ Смотреть</button></div></div>
-            <div class="s-row"><div class="s-lbl">Плейлист IPTV / Movix (.m3u8)</div><div class="s-ctrl"><input type="text" id="inp-iptv-url" placeholder="http://..."><button class="chip" onclick="saveCfg({iptv_playlist_url: document.getElementById('inp-iptv-url').value})">Сохранить</button></div></div>
-            <div class="s-row"><div><div class="s-lbl">Управление плеером MPV</div><div class="s-sub" id="lbl-player-title">Готов к работе</div></div><div class="s-ctrl"><button class="chip" onclick="playerCmd('back')">-15с</button><button class="chip" onclick="playerCmd('pause')">Пауза</button><button class="chip" onclick="playerCmd('fwd')">+15с</button><button class="chip red" onclick="playerCmd('stop')">Стоп</button></div></div>
+      <!-- Tab 2: Themes & WLED -->
+      <div id="spane-2" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Оформление DriveOS HD</div></div>
         </div>
-
-        <!-- Tab 2: Themes & WLED -->
-        <div class="s-pane" id="spane-2" style="display:none;">
-            <div class="s-row"><div class="s-lbl">Оформление DriveOS HD</div><div class="s-ctrl" style="flex-wrap:wrap; gap:4px;"><button class="chip" id="thm-obsidian" onclick="setTheme('obsidian')">Obsidian</button><button class="chip" id="thm-nordic" onclick="setTheme('nordic')">Nordic</button><button class="chip" id="thm-emerald" onclick="setTheme('emerald')">Emerald</button><button class="chip" id="thm-amber" onclick="setTheme('amber')">Amber</button><button class="chip" id="thm-violet" onclick="setTheme('violet')">Violet</button><button class="chip" id="thm-titanium" onclick="setTheme('titanium')">Titanium</button></div></div>
-            <div class="s-row"><div><div class="s-lbl">Контроллер WLED</div><div class="s-sub">IP адрес модуля</div></div><div class="s-ctrl"><input type="text" id="inp-wled-ip" placeholder="192.168.x.x"><button class="chip" onclick="saveCfg({wled_ip: document.getElementById('inp-wled-ip').value})">IP</button><button class="chip on" id="btn-wled-on" onclick="saveCfg({wled_on: true})">Вкл</button><button class="chip" id="btn-wled-off" onclick="saveCfg({wled_on: false})">Выкл</button></div></div>
-            <div class="s-row"><div class="s-lbl">Цвет подсветки и Авто-Ночь</div><div class="s-ctrl"><div class="swatch" style="background:#f5b82e" onclick="saveCfg({wled_color: '#f5b82e'})"></div><div class="swatch" style="background:#22c55e" onclick="saveCfg({wled_color: '#22c55e'})"></div><button class="chip on" id="cfg-night-on" onclick="saveCfg({auto_night_mode: true})">Авто-Ночь</button></div></div>
+        <div class="s-ctrl" style="justify-content:space-around; flex-wrap:wrap;">
+          <div class="chip" id="thm-obsidian" onclick="setTheme('obsidian')" style="border-color:#38bdf8; color:#38bdf8;">Obsidian</div>
+          <div class="chip" id="thm-nordic" onclick="setTheme('nordic')" style="border-color:#0284c7; color:#0284c7;">Nordic</div>
+          <div class="chip" id="thm-emerald" onclick="setTheme('emerald')" style="border-color:#10b981; color:#10b981;">Emerald</div>
+          <div class="chip" id="thm-amber" onclick="setTheme('amber')" style="border-color:#f59e0b; color:#f59e0b;">Amber</div>
+          <div class="chip" id="thm-violet" onclick="setTheme('violet')" style="border-color:#a855f7; color:#a855f7;">Violet</div>
+          <div class="chip" id="thm-titanium" onclick="setTheme('titanium')" style="border-color:#f43f5e; color:#f43f5e;">Titanium</div>
         </div>
-
-        <!-- Tab 3: Sound & Cams -->
-        <div class="s-pane" id="spane-3" style="display:none;">
-            <div class="s-row"><div class="s-lbl">Громкость Pi 3 (HDMI)</div><div class="s-ctrl"><button class="chip" onclick="changeVol(-10)">-10%</button><div class="chip" id="lbl-vol-set">85%</div><button class="chip" onclick="changeVol(10)">+10%</button></div></div>
-            <div class="s-row"><div class="s-lbl">Камера обгона (GPIO 22)</div><div class="s-ctrl"><button class="chip on" id="ov-0" onclick="saveCfg({overtake_cam_dev: '/dev/video0'})">video0</button><button class="chip" id="ov-1" onclick="saveCfg({overtake_cam_dev: '/dev/video1'})">video1</button><button class="chip" id="ov-flip" onclick="saveCfg({overtake_cam_flip: !curCfg.overtake_cam_flip})">Зеркало</button></div></div>
-            <div class="s-row"><div class="s-lbl">Камера переднего бампера (GPIO 23)</div><div class="s-ctrl"><button class="chip" id="pk-0" onclick="saveCfg({front_cam_dev: '/dev/video0'})">video0</button><button class="chip" id="pk-1" onclick="saveCfg({front_cam_dev: '/dev/video1'})">video1</button><button class="chip" id="pk-lines" onclick="saveCfg({front_cam_lines: !curCfg.front_cam_lines})">Линии</button></div></div>
+        <div class="s-row">
+          <div><div class="s-lbl">Контроллер WLED (подсветка передних дверей)</div></div>
+          <div class="s-ctrl">
+            <input type="text" id="inp-wled-ip" placeholder="IP" class="s-inp" onchange="saveCfg({wled_ip:this.value})">
+            <div class="chip" id="btn-wled-on" onclick="saveCfg({wled_on:true})">Вкл</div>
+            <div class="chip" id="btn-wled-off" onclick="saveCfg({wled_on:false})">Выкл</div>
+          </div>
         </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Цвет подсветки дверей</div></div>
+          <div class="s-ctrl">
+             <div class="chip" id="cfg-night-on" onclick="saveCfg({auto_night_mode:true})">Авто-Ночь</div>
+             <div class="chip" id="cfg-night-off" onclick="saveCfg({auto_night_mode:false})">Выкл</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Задержка выключения Pi 3 после ACC OFF</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="acc-5" onclick="saveCfg({acc_shutdown_delay:5})">5 сек</div>
+            <div class="chip" id="acc-10" onclick="saveCfg({acc_shutdown_delay:10})">10 сек</div>
+            <div class="chip" id="acc-30" onclick="saveCfg({acc_shutdown_delay:30})">30 сек</div>
+          </div>
+        </div>
+      </div>
 
-        <!-- Tab 4: Expert -->
-        <div class="s-pane" id="spane-4" style="display:none; position:relative;">
-            <div id="expert-lock" style="position:absolute; inset:0; background:var(--bg); z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;">
-                <div class="s-lbl">Инженерный код (1001)</div>
-                <div class="s-ctrl"><input type="password" id="inp-exp-code"><button class="chip amber" onclick="unlockExpert()">Открыть</button></div>
+      <!-- Tab 3: Sound/Camera -->
+      <div id="spane-3" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Громкость Pi 3 (HDMI)</div><div class="s-sub">Приглушение при Алисе: <span id="lbl-duck">30%</span></div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="changeVol(-10)">-10%</div>
+            <div class="chip amber" id="lbl-vol-set">85%</div>
+            <div class="chip" onclick="changeVol(10)">+10%</div>
+            <div class="chip" id="duck-20" onclick="saveCfg({ducking_volume:20})">Duck 20%</div>
+            <div class="chip" id="duck-30" onclick="saveCfg({ducking_volume:30})">Duck 30%</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Камера обгона (GPIO 22 + HUD)</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="ov-0" onclick="saveCfg({overtake_cam_dev:'/dev/video0'})">/dev/video0</div>
+            <div class="chip" id="ov-1" onclick="saveCfg({overtake_cam_dev:'/dev/video1'})">/dev/video1</div>
+            <div class="chip" id="ov-flip" onclick="saveCfg({overtake_cam_flip:!curCfg.overtake_cam_flip})">Зеркало</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Камера переднего бампера (GPIO 23)</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="pk-0" onclick="saveCfg({front_cam_dev:'/dev/video0'})">/dev/video0</div>
+            <div class="chip" id="pk-1" onclick="saveCfg({front_cam_dev:'/dev/video1'})">/dev/video1</div>
+            <div class="chip" id="pk-flip" onclick="saveCfg({front_cam_flip:!curCfg.front_cam_flip})">Зеркало</div>
+            <div class="chip" id="pk-lines" onclick="saveCfg({front_cam_lines:!curCfg.front_cam_lines})">Линии</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Тест BT-пульта / Энкодера</div></div>
+          <div class="chip" id="lbl-last-key">Ожидание...</div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Expert -->
+      <div id="spane-4" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div id="expert-lock">
+          <div class="s-row">
+            <div class="s-lbl">Инженерный код доступа (по умолчанию: 1001)</div>
+            <input type="text" id="inp-exp-code" placeholder="1001" class="s-inp" style="text-align:center; font-size:18px; width:120px;">
+            <div class="chip amber" onclick="unlockExpert()">Открыть Expert</div>
+          </div>
+        </div>
+        <div id="expert-panel" style="display:none; flex-direction:column; gap:8px;">
+          <div class="s-row">
+            <div><div class="s-lbl">IP адрес Galaxy S8 (ADB Wi-Fi :5555)</div></div>
+            <input type="text" id="inp-aa-ip" placeholder="192.168.43.1" class="s-inp" onchange="saveCfg({aa_wifi_ip:this.value})">
+          </div>
+          <div class="s-row">
+            <div><div class="s-lbl">Порт ELM327 OBD2 (Toyota ZWR80)</div></div>
+            <div class="s-ctrl">
+              <div class="chip" id="obd-rf" onclick="saveCfg({obd_port:'/dev/rfcomm0'})">/dev/rfcomm0</div>
+              <div class="chip" id="obd-usb" onclick="saveCfg({obd_port:'/dev/ttyUSB0'})">/dev/ttyUSB0</div>
             </div>
-            <div id="expert-panel" style="display:none; flex-direction:column; gap:8px;">
-                <div class="s-row"><div class="s-lbl">IP Galaxy S8 (Wireless AA)</div><div class="s-ctrl"><input type="text" id="inp-aa-ip"><button class="chip" onclick="saveCfg({aa_wifi_ip: document.getElementById('inp-aa-ip').value})">Сохранить</button></div></div>
-                <div class="s-row"><div class="s-lbl">Порт ELM327 OBD2</div><div class="s-ctrl"><button class="chip on" id="obd-rf" onclick="saveCfg({obd_port: '/dev/rfcomm0'})">rfcomm0</button><button class="chip" id="obd-usb" onclick="saveCfg({obd_port: '/dev/ttyUSB0'})">ttyUSB0</button></div></div>
-                <div class="s-row"><div class="s-lbl">Сборка: <span id="exp-ver">v2.8</span></div><div class="s-ctrl"><button class="chip amber" id="btn-git-upd-exp" onclick="sysCmd('update')">Git Update</button><button class="chip" onclick="sysCmd('reboot')">Рестарт</button><button class="chip red" onclick="sysCmd('shutdown')">Выкл</button></div></div>
+          </div>
+          <div class="s-row">
+            <div class="s-lbl">Сборка: v2.8 Chemicall2009/Carpi3</div>
+            <div class="s-ctrl">
+              <div class="chip" id="btn-git-upd-exp" onclick="sysCmd('update')">⬇ Git Update</div>
+              <div class="chip red" onclick="sysCmd('reboot')">Перезагрузка</div>
+              <div class="chip red" onclick="sysCmd('shutdown')">Выключение</div>
             </div>
+          </div>
         </div>
+      </div>
     </div>
-</div>
-<script src="/static/js/app.js"></script>
+  </div>
+
+  <!-- НИЖНИЙ ДОК-БАР -->
+  <footer class="bottom-dock">
+    <div class="vol-box">
+      <button class="v-btn" onclick="changeVol(-5)">-</button>
+      <span id="lbl-vol">85%</span>
+      <button class="v-btn" onclick="changeVol(5)">+</button>
+    </div>
+    
+    <div class="dock-nav">
+      <button class="dn-btn active" id="dnav-0" onclick="openWidget(0)">Навигатор</button>
+      <button class="dn-btn" id="dnav-1" onclick="openWidget(1)">Музыка</button>
+      <button class="dn-btn" id="dnav-2" onclick="openWidget(2)">Видео</button>
+      <button class="dn-btn" id="dnav-3" onclick="openWidget(3)">Гибрид</button>
+      <button class="dn-btn" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">Обгон</button>
+      <button class="dn-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Бампер</button>
+      <button class="dn-btn" id="dnav-set" onclick="toggleSettings()">⚙ Настройки</button>
+    </div>
+
+    <div class="remote-hint">Пульт: ◄ ► ▲ ▼ • OK</div>
+  </footer>
+
+<script>
+let curCfg = {}, inSettings = false, inputsInit = false;
+const THEMES = ['obsidian', 'nordic', 'emerald', 'amber', 'violet', 'titanium'];
+setInterval(() => { document.getElementById('clock').innerText = new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}); }, 1000);
+
+function setTheme(t) {
+  if (!THEMES.includes(t)) t = 'obsidian';
+  document.body.setAttribute('data-theme', t);
+  THEMES.forEach(k => {
+    const el = document.getElementById('thm-' + k);
+    if (el) el.classList.toggle('active', k === t);
+  });
+  saveCfg({ui_theme: t});
+}
+
+function goNav() {
+  if (inSettings) toggleSettings();
+  fetch('/api/mode/navi', {method:'POST'});
+}
+
+function openWidget(idx) {
+  if (inSettings) toggleSettings();
+  setWidgetTab(idx);
+}
+
+function setWidgetTab(idx) {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('wtab-' + i).classList.toggle('active', i === idx);
+    document.getElementById('wbody-' + i).style.display = (i === idx) ? 'flex' : 'none';
+    const dBtn = document.getElementById('dnav-' + i);
+    if (dBtn) dBtn.classList.toggle('active', i === idx && !inSettings);
+  }
+}
+
+function toggleSettings() {
+  inSettings = !inSettings;
+  document.getElementById('view-main').style.display = inSettings ? 'none' : 'grid';
+  document.getElementById('view-settings').style.display = inSettings ? 'flex' : 'none';
+  const sBtn = document.getElementById('dnav-set');
+  sBtn.classList.toggle('active', inSettings);
+  sBtn.innerText = inSettings ? '◀ Закрыть опции' : '⚙ Настройки';
+  if (inSettings) {
+    fetch('/api/usb/refresh', {method:'POST'});
+    fetch('/api/wifi/scan', {method:'POST'});
+  }
+}
+
+function setSettingsTab(idx) {
+  for (let i = 0; i < 5; i++) {
+    document.getElementById('stab-' + i).classList.toggle('active', i === idx);
+    document.getElementById('spane-' + i).style.display = (i === idx) ? 'flex' : 'none';
+  }
+}
+
+function setDevSub(sub) {
+  ['usb', 'wifi', 'bt'].forEach(k => {
+    document.getElementById('dpane-' + k).style.display = (k === sub) ? 'flex' : 'none';
+    document.getElementById('dsub-' + k).classList.toggle('amber', k === sub);
+  });
+  if (sub === 'usb') fetch('/api/usb/refresh', {method:'POST'});
+  if (sub === 'wifi') fetch('/api/wifi/scan', {method:'POST'});
+  if (sub === 'bt') fetch('/api/bt/scan', {method:'POST'});
+}
+
+function saveCfg(patch) { fetch('/api/config', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(patch)}); }
+function mediaCmd(c) { fetch('/api/media/' + c, {method:'POST'}); }
+function playerCmd(c) { fetch('/api/player/' + c, {method:'POST'}); }
+function sysCmd(c) { fetch('/api/system/' + c, {method:'POST'}); }
+
+function changeVol(d) { saveCfg({master_volume: Math.max(0, Math.min(100, (curCfg.master_volume || 85) + d))}); }
+
+function unlockExpert() { 
+  if (document.getElementById('inp-exp-code').value === '1001') { 
+    document.getElementById('expert-lock').style.display = 'none'; 
+    document.getElementById('expert-panel').style.display = 'flex'; 
+  } 
+}
+
+function playCustomUrl() {
+  const url = document.getElementById('inp-vid-url').value.trim();
+  if (url) fetch('/api/play', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, title:'Поток MPV'})});
+}
+
+function playFromSettings() {
+  const url = document.getElementById('inp-vid-url-set').value.trim();
+  if (url) { toggleSettings(); fetch('/api/play', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url, title:'Поток MPV'})}); }
+}
+
+function pairBt(mac) { fetch('/api/bt/pair', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})}); }
+function disconnectBt(mac) { fetch('/api/bt/disconnect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})}); }
+function removeBt(mac) { fetch('/api/bt/remove', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mac})}); }
+function connectWifi(ssid) { fetch('/api/wifi/connect', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ssid, password: document.getElementById('inp-wifi-pwd').value})}); }
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state');
+    const d = await r.json();
+    curCfg = d.config || {};
+    
+    if (curCfg.ui_theme && THEMES.includes(curCfg.ui_theme)) {
+      document.body.setAttribute('data-theme', curCfg.ui_theme);
+      THEMES.forEach(k => {
+        const el = document.getElementById('thm-' + k);
+        if (el) el.classList.toggle('active', k === curCfg.ui_theme);
+      });
+    }
+    
+    if (!inputsInit && curCfg.wled_ip) {
+      document.getElementById('inp-wled-ip').value = curCfg.wled_ip || '';
+      document.getElementById('inp-aa-ip').value = curCfg.aa_wifi_ip || '';
+      document.getElementById('inp-iptv-url').value = curCfg.iptv_playlist_url || '';
+      inputsInit = true;
+    }
+    
+    document.getElementById('m-title').innerText = d.media.title || 'Нет активного трека';
+    document.getElementById('m-artist').innerText = d.media.artist || 'Яндекс Музыка · Galaxy S8';
+    document.getElementById('st-cpu').innerText = `CPU ${d.cpu_temp}°C`;
+    document.getElementById('lbl-vol').innerText = (curCfg.master_volume || 85) + '%';
+    document.getElementById('lbl-vol-set').innerText = (curCfg.master_volume || 85) + '%';
+    document.getElementById('lbl-duck').innerText = (curCfg.ducking_volume || 30) + '%';
+    document.getElementById('lbl-last-key').innerText = d.last_key || 'Ожидание...';
+    document.getElementById('lbl-player-title').innerText = d.player_title || 'Готов';
+    
+    const s8 = document.getElementById('st-s8');
+    s8.innerText = d.s8_connected ? 'S8 · 5G' : 'S8 · Ожидание';
+    s8.classList.toggle('ok', d.s8_connected);
+    
+    document.getElementById('s8-bat').innerText = `Galaxy S8: ${d.telemetry.batteryPercent}% (${d.telemetry.batteryTempC}°C)`;
+    document.getElementById('st-wled').innerText = 'WLED: ' + (d.wled_status || '--');
+    document.getElementById('adb-stat').innerText = 'Статус: ' + (d.adb_status || 'Ожидание');
+    if (d.adb_status) document.getElementById('adb-banner-stat').innerText = d.adb_status;
+    document.getElementById('wifi-cur').innerText = d.wifi_current || '--';
+    
+    if (d.obd) {
+      document.getElementById('obd-lbl').innerText = d.obd.connected ? 'Гибрид · OBD-II Онлайн' : 'Гибрид · EV / Демо';
+      document.getElementById('obd-soc').innerText = Math.round(d.obd.hv_soc || 64) + '% ВВБ';
+      document.getElementById('obd-ice').innerText = (d.obd.ice_temp || 82) + '°C';
+      document.getElementById('obd-inv').innerText = (d.obd.inv_temp || 39) + '°C';
+      document.getElementById('obd-hv-volt').innerText = Math.round(d.obd.hv_volt || 205) + 'V';
+      document.getElementById('obd-hv-temp').innerText = Math.round(d.obd.hv_temp || 26) + '°C';
+      const curr = Number(d.obd.hv_current || 0);
+      document.getElementById('obd-curr').innerText = (curr > 0 ? '+' : '') + curr.toFixed(1) + 'A';
+      document.getElementById('obd-volt').innerText = (d.obd.aux_volt || 14.1) + ' В';
+      document.getElementById('obd-temp').innerText = `${d.obd.ice_temp}° / ${d.obd.inv_temp}°`;
+    }
+    
+    // Settings Buttons State
+    document.getElementById('btn-wled-on').classList.toggle('on', curCfg.wled_on === true);
+    document.getElementById('btn-wled-off').classList.toggle('on', curCfg.wled_on === false);
+    document.getElementById('cfg-night-on').classList.toggle('on', curCfg.auto_night_mode === true);
+    document.getElementById('acc-5').classList.toggle('on', curCfg.acc_shutdown_delay === 5);
+    document.getElementById('acc-10').classList.toggle('on', curCfg.acc_shutdown_delay === 10);
+    document.getElementById('acc-30').classList.toggle('on', curCfg.acc_shutdown_delay === 30);
+    document.getElementById('duck-20').classList.toggle('on', curCfg.ducking_volume === 20);
+    document.getElementById('duck-30').classList.toggle('on', curCfg.ducking_volume === 30);
+    document.getElementById('ov-0').classList.toggle('on', curCfg.overtake_cam_dev === '/dev/video0');
+    document.getElementById('ov-1').classList.toggle('on', curCfg.overtake_cam_dev === '/dev/video1');
+    document.getElementById('ov-flip').classList.toggle('on', curCfg.overtake_cam_flip === true);
+    document.getElementById('pk-0').classList.toggle('on', curCfg.front_cam_dev === '/dev/video0');
+    document.getElementById('pk-1').classList.toggle('on', curCfg.front_cam_dev === '/dev/video1');
+    document.getElementById('pk-flip').classList.toggle('on', curCfg.front_cam_flip === true);
+    document.getElementById('pk-lines').classList.toggle('on', curCfg.front_cam_lines === true);
+    document.getElementById('obd-rf').classList.toggle('on', curCfg.obd_port === '/dev/rfcomm0');
+    document.getElementById('obd-usb').classList.toggle('on', curCfg.obd_port === '/dev/ttyUSB0');
+    
+    // Lists
+    if (d.usb_devices && d.usb_devices.length > 0) {
+      document.getElementById('usb-list').innerHTML = d.usb_devices.map(u => 
+        `<div class="list-item"><div><div style="font-size:13px;font-weight:700;">${u.model} (${u.type})</div><div style="font-size:11px;color:var(--muted);">${u.serial} · ${u.status}</div></div><span class="chip ${u.status==='device'?'on':'amber'}">${u.status}</span></div>`
+      ).join('');
+    }
+    if (d.bt_devices && d.bt_devices.length > 0) {
+      document.getElementById('bt-list').innerHTML = d.bt_devices.map(dev => 
+        `<div class="list-item"><div><div style="font-size:13px;font-weight:700;">${dev.name}</div><div style="font-size:11px;color:var(--muted);">${dev.mac}</div></div><div style="display:flex;gap:6px;">${dev.connected?'<button class="chip red" onclick="disconnectBt(\''+dev.mac+'\')">Откл</button>':'<button class="chip amber" onclick="pairBt(\''+dev.mac+'\')">Подкл</button>'}${dev.paired?'<button class="chip red" onclick="removeBt(\''+dev.mac+'\')">✕</button>':''}</div></div>`
+      ).join('');
+    }
+    if (d.wifi_list && d.wifi_list.length > 0) {
+      document.getElementById('wifi-list').innerHTML = d.wifi_list.map(net => 
+        `<div class="list-item"><div><div style="font-size:13px;font-weight:700;">${net.ssid}</div><div style="font-size:11px;color:var(--muted);">Сигнал: ${net.signal}%</div></div><button class="chip ${net.active?'on':'amber'}" onclick="connectWifi('${net.ssid}')">${net.active?'Активна':'Подкл'}</button></div>`
+      ).join('');
+    }
+  } catch(e) {}
+}
+setInterval(poll, 800);
+</script>
 </body>
 </html>
