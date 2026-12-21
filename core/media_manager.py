@@ -42,23 +42,25 @@ def _get_s8_adb_target():
         if lines:
             subprocess.run(["adb", "-s", lines[0], "tcpip", "5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return f"-s {ip}:5555"
+        # Retry check
+        out2 = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
+        lines2 = [l.split()[0] for l in out2.splitlines()[1:] if "\tdevice" in l]
+        for dev in lines2:
+            if dev.startswith(ip):
+                return f"-s {dev}"
     return f"-s {lines[0]}" if lines else ""
 
 def _ensure_s8_adb():
-    _get_s8_adb_target()
+    return _get_s8_adb_target()
 
 def s8_touch_event(action, x=640, y=360, x2=640, y2=360):
     target = _get_s8_adb_target()
-    # Масштабирование координат интерфейса (1280x720) под экран S8 (1480x720 или 1920x1080)
-    # Для простоты считаем что S8 имеет соотношение сторон близкое к 16:9 или 18.5:9
-    # Мы маппим 1280x720 UI на реальное разрешение S8
-    src_w = 1280.0
-    src_h = 720.0
+    if not target: return
     
-    # Примерное разрешение S8 для точности (можно уточнить через adb shell wm size)
-    # Galaxy S8 обычно 1440x2960, но мы используем логическое разрешение или просто пропорцию
-    # Для надежности используем пропорцию 16:9 для навигатора/видео
+    src_w = 800.0 if float(x) <= 800 and float(x2) <= 800 and CONFIG.get("touch_legacy_800") else 1280.0
+    src_h = 480.0 if src_w == 800.0 else 720.0
+    
+    # Map to S8 logical resolution (approximate for swipe accuracy)
     dst_w = 1480.0 
     dst_h = 720.0
     
@@ -84,19 +86,42 @@ def s8_touch_event(action, x=640, y=360, x2=640, y2=360):
         os.system(f"adb {target} shell input keyevent {kmap[action]} >/dev/null 2>&1 &")
 
 def _pin_window_to_dock_area():
-    # Встраиваем окно S8 в левую зону DriveOS HD (x=16, y=68, w=780, h=580)
-    for _ in range(8):
+    # Выводим окно CarLinkS8 поверх Chromium Kiosk в левую область 780x580+16+68
+    for _ in range(12):
         time.sleep(0.35)
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b remove,maximized_vert,maximized_horz >/dev/null 2>&1 || true")
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b add,above >/dev/null 2>&1 || true")
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,16,68,780,580 >/dev/null 2>&1 || true")
 
 def toggle_fullscreen_dock():
     is_fs = STATE.get("s8_fullscreen", False)
     STATE["s8_fullscreen"] = not is_fs
     if STATE["s8_fullscreen"]:
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b add,above >/dev/null 2>&1 || true")
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,0,0,1280,720 >/dev/null 2>&1 &")
     else:
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b add,above >/dev/null 2>&1 || true")
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,16,68,780,580 >/dev/null 2>&1 &")
+
+def _launch_android_pkg(target, pkg):
+    # Пробуем найти точную Main Activity пакета и запустить через am start
+    res = subprocess.run(
+        f"adb {target} shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER {pkg}",
+        shell=True, capture_output=True, text=True
+    ).stdout.strip().splitlines()
+    
+    launched = False
+    if res:
+        for line in res:
+            if "/" in line and pkg in line:
+                comp = line.strip()
+                os.system(f"adb {target} shell am start -n {comp} >/dev/null 2>&1 &")
+                launched = True
+                break
+    
+    if not launched:
+        # Резервный запуск через monkey
+        os.system(f"adb {target} shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
 
 def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     stop_all_active_apps()
@@ -104,15 +129,23 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     STATE["s8_fullscreen"] = False
     target = _get_s8_adb_target()
 
+    if not target:
+        STATE["adb_status"] = "Ошибка: S8 не найден в ADB"
+        return
+
+    STATE["adb_status"] = f"Трансляция S8 ({target.replace('-s ', '')})"
+    os.system(f"adb {target} shell input keyevent 224 >/dev/null 2>&1 || true")  # Будим экран S8
+
     for pkg in S8_PACKAGES.get(app_key, []):
         res = subprocess.run(f"adb {target} shell pm path {pkg}", shell=True, capture_output=True, text=True)
         if "package:" in res.stdout:
-            os.system(f"adb {target} shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
+            _launch_android_pkg(target, pkg)
             break
 
-    fps = CONFIG.get("video_fps", 60) # HD prefers 60fps if possible
+    fps = CONFIG.get("video_fps", 30)
+    serial_flag = target if target else ""
     cmd = (
-        f"DISPLAY=:0 scrcpy --window-title='CarLinkS8' --window-borderless --always-on-top "
+        f"DISPLAY=:0 scrcpy {serial_flag} --window-title='CarLinkS8' --window-borderless --always-on-top "
         f"--window-x=16 --window-y=68 --window-width=780 --window-height=580 "
         f"--turn-screen-off --stay-awake --max-size=1280 --video-bit-rate=6M --max-fps={fps} "
         f">/tmp/scrcpy_carhub.log 2>&1 &"
@@ -151,25 +184,46 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     )
     os.system(cmd)
 
+def _overtake_hud_updater():
+    while STATE.get("mode") == "overtake_cam":
+        obd = STATE.get("obd", {})
+        spd = obd.get("speed_kmh", 0)
+        soc = round(obd.get("hv_soc", 64))
+        curr = obd.get("hv_current", 0.0)
+        sign = "+" if curr > 0 else ""
+        ice = obd.get("ice_temp", 82)
+        inv = obd.get("inv_temp", 39)
+        volt = obd.get("aux_volt", 14.1)
+        hud = f"ОБГОН · {spd} км/ч  |  ВВБ: {soc}% ({sign}{curr:.1f}A)  |  ДВС/ИНВ: {ice}°/{inv}°C  |  {volt}V"
+        mpv_cmd(["show-text", hud, 1200])
+        time.sleep(0.6)
+
 def _launch_camera_stream(dev, flip=False, is_front=False):
+    if os.path.exists(MPV_IPC):
+        try:
+            os.remove(MPV_IPC)
+        except Exception:
+            pass
     vf_filters = []
     if flip:
         vf_filters.append("hflip")
     if is_front and CONFIG.get("front_cam_lines", True):
-        # Парковочные габаритные линии в HD 1280x720
         vf_filters.append(
             "drawbox=x=240:y=560:w=800:h=5:color=red@0.85:t=fill,"
             "drawbox=x=300:y=430:w=680:h=4:color=yellow@0.8:t=fill,"
             "drawbox=x=360:y=310:w=560:h=4:color=green@0.75:t=fill"
         )
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
-    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_front else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
+    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_front else "КАМЕРА ОБГОНА · ЗАГРУЗКА ТЕЛЕМЕТРИИ..."
     cmd = (
         f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
-        f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=32 --osd-color='#F59E0B' "
+        f"--input-ipc-server={MPV_IPC} "
+        f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=30 --osd-color='#F59E0B' "
         f"{vf_arg} av://v4l2:{dev} >/dev/null 2>&1 &"
     )
     os.system(cmd)
+    if not is_front:
+        threading.Thread(target=_overtake_hud_updater, daemon=True).start()
 
 def switch_mode(new_mode, sub_opt=None):
     if new_mode == "overtake_cam":
@@ -219,5 +273,5 @@ def switch_mode(new_mode, sub_opt=None):
         stop_all_active_apps()
         STATE["mode"] = "airplay"
         name = CONFIG.get("airplay_name", "Toyota Noah")
-        fps = CONFIG.get("video_fps", 60)
+        fps = CONFIG.get("video_fps", 30)
         os.system(f"DISPLAY=:0 uxplay -n '{name}' -fs -fps {fps} >/dev/null 2>&1 &")

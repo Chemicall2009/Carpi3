@@ -27,8 +27,8 @@
     </div>
   </header>
 
-  <!-- ОСНОВНОЙ ЭКРАН SPLIT-SCREEN -->
-  <div class="split-main">
+  <!-- ОСНОВНОЙ ЭКРАН (Главный + Настройки) -->
+  <div id="view-main" class="split-main" style="display:grid;">
     <!-- Левая часть: Окно S8 -->
     <div class="nav-stage">
       <div class="nav-header">
@@ -44,12 +44,12 @@
         <div style="font-size:18px; font-weight:700;">Маршрут и пробки</div>
         <div style="font-size:13px; color:var(--muted); max-width:400px;">Трансляция экрана S8 + GPS + Голосовая Алиса</div>
         <div style="display:flex; gap:10px; margin-top:14px;">
-          <button class="launch-btn" onclick="fetch('/api/mode/navi',{method:'POST'})">Открыть Карту</button>
+          <button class="launch-btn" onclick="goNav()">Открыть Карту</button>
         </div>
       </div>
 
       <div class="nav-footer">
-        <div id="s8-status-text">Окно вывода Galaxy S8 (HD 780×580)</div>
+        <div id="adb-banner-stat">Окно вывода Galaxy S8 (HD 780×580)</div>
         <div style="color:var(--muted);">Нажмите «Открыть Карту» или «Видео»</div>
       </div>
     </div>
@@ -57,10 +57,10 @@
     <!-- Правая часть: Виджеты -->
     <div class="widget-panel">
       <div class="w-tabs">
-        <div class="w-tab active" id="wtab-0" onclick="setWidgetTab(0)">Музыка</div>
-        <div class="w-tab" id="wtab-1" onclick="setWidgetTab(1)">Видео</div>
-        <div class="w-tab" id="wtab-2" onclick="setWidgetTab(2)">Гибрид</div>
-        <div class="w-tab" id="wtab-3" onclick="setWidgetTab(3)">Диагн.</div>
+        <div class="w-tab active" id="wtab-0" onclick="openWidget(0)">Музыка</div>
+        <div class="w-tab" id="wtab-1" onclick="openWidget(1)">Видео</div>
+        <div class="w-tab" id="wtab-2" onclick="openWidget(2)">Гибрид</div>
+        <div class="w-tab" id="wtab-3" onclick="openWidget(3)">Диагн.</div>
       </div>
 
       <div class="w-body">
@@ -134,6 +134,182 @@
     </div>
   </div>
 
+  <!-- ЭКРАН НАСТРОЕК (Overlay) -->
+  <div id="view-settings" class="settings-overlay">
+    <div class="s-tabs">
+      <div class="s-tab active" id="stab-0" onclick="setSettingsTab(0)">Устройства</div>
+      <div class="s-tab" id="stab-1" onclick="setSettingsTab(1)">Видео/MPV</div>
+      <div class="s-tab" id="stab-2" onclick="setSettingsTab(2)">Темы/WLED</div>
+      <div class="s-tab" id="stab-3" onclick="setSettingsTab(3)">Звук/Камеры</div>
+      <div class="s-tab" id="stab-4" onclick="setSettingsTab(4)">Expert 1001</div>
+    </div>
+
+    <div class="s-pane">
+      <!-- Tab 0: Devices -->
+      <div id="spane-0" style="display:flex; flex-direction:column; gap:8px; height:100%;">
+        <div class="sub-pills" style="display:flex; gap:6px; margin-bottom:8px;">
+          <div class="chip amber" id="dsub-usb" onclick="setDevSub('usb')">🔌 Провод</div>
+          <div class="chip" id="dsub-wifi" onclick="setDevSub('wifi')">📶 Wi-Fi</div>
+          <div class="chip" id="dsub-bt" onclick="setDevSub('bt')">🔵 Bluetooth</div>
+        </div>
+        <div id="dpane-usb" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Проводное подключение Android</div><div class="s-sub" id="adb-stat">Статус: Ожидание</div></div>
+            <div class="s-ctrl">
+              <div class="chip" onclick="fetch('/api/usb/refresh',{method:'POST'})">🔄 Обновить</div>
+              <div class="chip amber" onclick="fetch('/api/usb/tcpip',{method:'POST'})">USB → Wi-Fi (:5555)</div>
+            </div>
+          </div>
+          <div class="list-box" id="usb-list"></div>
+        </div>
+        <div id="dpane-wifi" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Текущая сеть Wi-Fi: <span id="wifi-cur">--</span></div><div class="s-sub">Введите пароль и выберите точку доступа</div></div>
+            <div class="s-ctrl"><div class="chip" onclick="fetch('/api/wifi/scan',{method:'POST'})">Сканировать</div></div>
+          </div>
+          <div class="list-box" id="wifi-list"></div>
+          <input type="password" id="inp-wifi-pwd" placeholder="Пароль" class="s-inp" style="margin-top:5px;">
+        </div>
+        <div id="dpane-bt" style="display:none; flex-direction:column; gap:8px; flex:1;">
+          <div class="s-row">
+            <div><div class="s-lbl">Сопряжение BT-пульта Smart TV и адаптера ELM327 OBD2</div><div class="s-sub">Переведите пульт или ELM327 в режим поиска</div></div>
+            <div class="chip amber" onclick="fetch('/api/bt/scan',{method:'POST'})">Поиск Bluetooth</div>
+          </div>
+          <div class="list-box" id="bt-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 1: Video -->
+      <div id="spane-1" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Прямой запуск видеопотока в MPV (1280×720)</div><div class="s-sub">Вставьте ссылку на видео или стрим</div></div>
+        </div>
+        <div class="s-ctrl">
+          <input type="text" id="inp-vid-url-set" placeholder="https://..." class="s-inp" style="flex:1;">
+          <div class="chip amber" onclick="playFromSettings()">Смотреть</div>
+        </div>
+        <div class="s-row" style="margin-top:10px;">
+          <div><div class="s-lbl">Плейлист IPTV / Movix (.m3u8)</div><div class="s-sub">Если пусто — Movix открывается через приложение Galaxy S8</div></div>
+          <input type="text" id="inp-iptv-url" placeholder="http://..." class="s-inp" onchange="saveCfg({iptv_playlist_url:this.value})">
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Управление плеером MPV</div><div class="s-sub" id="lbl-player-title">Готов к работе</div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="playerCmd('back')">-15 сек</div>
+            <div class="chip amber" onclick="playerCmd('pause')">Пауза / Пуск</div>
+            <div class="chip" onclick="playerCmd('fwd')">+15 сек</div>
+            <div class="chip red" onclick="playerCmd('stop')">Стоп</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Themes & WLED -->
+      <div id="spane-2" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Оформление DriveOS HD</div><div class="s-sub">Светлая дневная тема Nordic и 5 ночных тем</div></div>
+        </div>
+        <div class="s-ctrl" style="justify-content:space-around; flex-wrap:wrap;">
+          <div class="chip" id="thm-obsidian" onclick="setTheme('obsidian')" style="border-color:#38bdf8; color:#38bdf8;">Obsidian</div>
+          <div class="chip" id="thm-nordic" onclick="setTheme('nordic')" style="border-color:#0284c7; color:#0284c7;">Nordic (День)</div>
+          <div class="chip" id="thm-emerald" onclick="setTheme('emerald')" style="border-color:#10b981; color:#10b981;">Emerald</div>
+          <div class="chip" id="thm-amber" onclick="setTheme('amber')" style="border-color:#f59e0b; color:#f59e0b;">Amber</div>
+          <div class="chip" id="thm-violet" onclick="setTheme('violet')" style="border-color:#a855f7; color:#a855f7;">Violet</div>
+          <div class="chip" id="thm-titanium" onclick="setTheme('titanium')" style="border-color:#f43f5e; color:#f43f5e;">Titanium</div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Контроллер WLED (подсветка передних дверей)</div><div class="s-sub">IP адрес модуля ESP8266 / ESP32</div></div>
+          <div class="s-ctrl">
+            <input type="text" id="inp-wled-ip" placeholder="IP" class="s-inp" onchange="saveCfg({wled_ip:this.value})">
+            <div class="chip" id="btn-wled-on" onclick="saveCfg({wled_on:true})">Вкл</div>
+            <div class="chip" id="btn-wled-off" onclick="saveCfg({wled_on:false})">Выкл</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Цвет подсветки дверей и ночной режим</div><div class="s-sub">Автоснижение яркости WLED после 20:00</div></div>
+          <div class="s-ctrl">
+             <div class="chip" id="cfg-night-on" onclick="saveCfg({auto_night_mode:true})">Авто-Ночь</div>
+             <div class="chip" id="cfg-night-off" onclick="saveCfg({auto_night_mode:false})">Выкл</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Задержка выключения Pi 3 после ACC OFF</div><div class="s-sub">Защита от перезагрузки при запуске двигателя</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="acc-5" onclick="saveCfg({acc_shutdown_delay:5})">5 сек</div>
+            <div class="chip" id="acc-10" onclick="saveCfg({acc_shutdown_delay:10})">10 сек</div>
+            <div class="chip" id="acc-30" onclick="saveCfg({acc_shutdown_delay:30})">30 сек</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Sound/Camera -->
+      <div id="spane-3" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div class="s-row">
+          <div><div class="s-lbl">Уровень громкости Raspberry Pi 3 (HDMI)</div><div class="s-sub">Приглушение при вызове Алисы: <span id="lbl-duck">30%</span></div></div>
+          <div class="s-ctrl">
+            <div class="chip" onclick="changeVol(-10)">-10%</div>
+            <div class="chip amber" id="lbl-vol-set">85%</div>
+            <div class="chip" onclick="changeVol(10)">+10%</div>
+            <div class="chip" id="duck-20" onclick="saveCfg({ducking_volume:20})">Duck 20%</div>
+            <div class="chip" id="duck-30" onclick="saveCfg({ducking_volume:30})">Duck 30%</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Камера обгона (GPIO 22 · левый борт + живой HUD)</div><div class="s-sub">Выбор USB-устройства и зеркалирования</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="ov-0" onclick="saveCfg({overtake_cam_dev:'/dev/video0'})">/dev/video0</div>
+            <div class="chip" id="ov-1" onclick="saveCfg({overtake_cam_dev:'/dev/video1'})">/dev/video1</div>
+            <div class="chip" id="ov-flip" onclick="saveCfg({overtake_cam_flip:!curCfg.overtake_cam_flip})">Зеркало</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Камера переднего бампера (GPIO 23)</div><div class="s-sub">Прямой обзор спереди и парковочные габаритные линии</div></div>
+          <div class="s-ctrl">
+            <div class="chip" id="pk-0" onclick="saveCfg({front_cam_dev:'/dev/video0'})">/dev/video0</div>
+            <div class="chip" id="pk-1" onclick="saveCfg({front_cam_dev:'/dev/video1'})">/dev/video1</div>
+            <div class="chip" id="pk-flip" onclick="saveCfg({front_cam_flip:!curCfg.front_cam_flip})">Зеркало</div>
+            <div class="chip" id="pk-lines" onclick="saveCfg({front_cam_lines:!curCfg.front_cam_lines})">Линии</div>
+          </div>
+        </div>
+        <div class="s-row">
+          <div><div class="s-lbl">Проверка кнопок BT-пульта Smart TV / Энкодера</div></div>
+          <div class="chip" id="lbl-last-key">Ожидание...</div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Expert -->
+      <div id="spane-4" style="display:none; flex-direction:column; gap:8px; height:100%;">
+        <div id="expert-lock">
+          <div class="s-row">
+            <div class="s-lbl">Инженерный код доступа (по умолчанию: 1001)</div>
+            <input type="text" id="inp-exp-code" placeholder="1001" class="s-inp" style="text-align:center; font-size:18px; width:120px;">
+            <div class="chip amber" onclick="unlockExpert()">Открыть Expert</div>
+          </div>
+        </div>
+        <div id="expert-panel" style="display:none; flex-direction:column; gap:8px;">
+          <div class="s-row">
+            <div><div class="s-lbl">IP адрес Galaxy S8 (ADB Wi-Fi :5555 и Wireless AA)</div><div class="s-sub">Используется для автоподключения трансляции</div></div>
+            <input type="text" id="inp-aa-ip" placeholder="192.168.43.1" class="s-inp" onchange="saveCfg({aa_wifi_ip:this.value})">
+          </div>
+          <div class="s-row">
+            <div><div class="s-lbl">Порт адаптера ELM327 OBD2 (Toyota Noah ZWR80)</div><div class="s-sub">Bluetooth (/dev/rfcomm0) или USB (/dev/ttyUSB0)</div></div>
+            <div class="s-ctrl">
+              <div class="chip" id="obd-rf" onclick="saveCfg({obd_port:'/dev/rfcomm0'})">/dev/rfcomm0</div>
+              <div class="chip" id="obd-usb" onclick="saveCfg({obd_port:'/dev/ttyUSB0'})">/dev/ttyUSB0</div>
+            </div>
+          </div>
+          <div class="s-row">
+            <div class="s-lbl">Сборка: v2.8 Chemicall2009/Carpi3 · Готово к обновлению</div>
+            <div class="s-ctrl">
+              <div class="chip" id="btn-git-upd-exp" onclick="sysCmd('update')">⬇ Git Update</div>
+              <div class="chip red" onclick="sysCmd('reboot')">Перезагрузка</div>
+              <div class="chip red" onclick="sysCmd('shutdown')">Выключение</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- НИЖНИЙ ДОК-БАР -->
   <footer class="bottom-dock">
     <div class="vol-box">
@@ -143,12 +319,13 @@
     </div>
     
     <div class="dock-nav">
-      <button class="dn-btn active" id="dnav-0" onclick="setWidgetTab(0)">Нави</button>
-      <button class="dn-btn" id="dnav-1" onclick="setWidgetTab(1)">Музыка</button>
-      <button class="dn-btn" id="dnav-2" onclick="setWidgetTab(2)">Видео</button>
-      <button class="dn-btn" id="dnav-3" onclick="setWidgetTab(3)">Гибрид</button>
+      <button class="dn-btn active" id="dnav-0" onclick="openWidget(0)">Нави</button>
+      <button class="dn-btn" id="dnav-1" onclick="openWidget(1)">Музыка</button>
+      <button class="dn-btn" id="dnav-2" onclick="openWidget(2)">Видео</button>
+      <button class="dn-btn" id="dnav-3" onclick="openWidget(3)">Гибрид</button>
       <button class="dn-btn" onclick="fetch('/api/mode/overtake_cam',{method:'POST'})">Обгон</button>
       <button class="dn-btn" onclick="fetch('/api/mode/front_cam',{method:'POST'})">Бампер</button>
+      <button class="dn-btn" id="dnav-set" onclick="toggleSettings()">⚙ Настройки</button>
     </div>
 
     <div class="remote-hint">Пульт: ◄ ► ▲ ▼ • OK</div>
