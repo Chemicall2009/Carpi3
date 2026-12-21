@@ -73,6 +73,17 @@ class SmartTvRemoteHandler:
                 switch_mode(STATE.get("prev_mode", "dash"))
             return
 
+        if mode in ("navi", "s8_stream"):
+            adb_map = {
+                ecodes.KEY_UP: 19, ecodes.KEY_DOWN: 20,
+                ecodes.KEY_LEFT: 21, ecodes.KEY_RIGHT: 22,
+                ecodes.KEY_ENTER: 66, ecodes.KEY_OK: 66, ecodes.KEY_SELECT: 66,
+                ecodes.KEY_BACK: 4, ecodes.KEY_ESC: 4
+            }
+            if code in adb_map:
+                os.system(f"adb shell input keyevent {adb_map[code]} >/dev/null 2>&1 &")
+            return
+
         if mode == "player":
             if code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT, ecodes.KEY_PLAYPAUSE):
                 mpv_cmd(["cycle", "pause"])

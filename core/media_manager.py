@@ -6,6 +6,13 @@ from core.state import CONFIG, STATE, save_config
 
 MPV_IPC = "/tmp/mpv_carhub.sock"
 
+S8_PACKAGES = {
+    "navi": ["ru.yandex.yandexnavi", "ru.yandex.yandexmaps"],
+    "vk_s8": ["com.vk.vkvideo", "com.vkontakte.android"],
+    "movix_s8": ["ru.ertelecom.tv", "ru.domru.tv"],
+    "yt_s8": ["com.google.android.youtube"]
+}
+
 def mpv_cmd(command_list):
     try:
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -16,30 +23,36 @@ def mpv_cmd(command_list):
     except Exception:
         pass
 
-def get_chromium_bin():
-    for b in ("chromium", "chromium-browser", "google-chrome-stable", "google-chrome"):
-        if subprocess.run(["which", b], capture_output=True).returncode == 0:
-            return b
-    return "chromium"
-
 def stop_all_active_apps():
+    os.system("pkill -f scrcpy >/dev/null 2>&1 || true")
     os.system("pkill -f mpv >/dev/null 2>&1 || true")
     os.system("pkill -f uxplay >/dev/null 2>&1 || true")
     os.system("pkill -f autoapp >/dev/null 2>&1 || true")
-    os.system("pkill -f 'browser_profile' >/dev/null 2>&1 || true")
 
-def open_native_web_app(url, mode_name):
+def _ensure_s8_adb():
+    ip = STATE.get("s8_ip") or CONFIG.get("aa_wifi_ip")
+    if ip:
+        out = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
+        if ip not in out and "device\n" not in out:
+            subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     stop_all_active_apps()
     STATE["mode"] = mode_name
-    browser = get_chromium_bin()
-    profile_dir = os.path.expanduser("~/car_hub/browser_profile")
-    os.makedirs(profile_dir, exist_ok=True)
+    _ensure_s8_adb()
+
+    for pkg in S8_PACKAGES.get(app_key, []):
+        res = subprocess.run(["adb", "shell", "pm", "path", pkg], capture_output=True, text=True)
+        if "package:" in res.stdout:
+            os.system(f"adb shell monkey -p {pkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 &")
+            break
+
+    max_sz = "800" if CONFIG.get("video_res") == "800x480" else "1280"
+    fps = CONFIG.get("video_fps", 30)
     cmd = (
-        f"DISPLAY=:0 {browser} --kiosk --app='{url}' "
-        f"--user-data-dir='{profile_dir}' "
-        f"--window-size=800,480 --window-position=0,0 "
-        f"--noerrdialogs --disable-infobars --autoplay-policy=no-user-gesture-required "
-        f">/dev/null 2>&1 &"
+        f"DISPLAY=:0 scrcpy --fullscreen --turn-screen-off --stay-awake "
+        f"--max-size={max_sz} --video-bit-rate=4M --max-fps={fps} "
+        f">/tmp/scrcpy_carhub.log 2>&1 &"
     )
     os.system(cmd)
 
@@ -77,12 +90,11 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     )
     os.system(cmd)
 
-def _launch_camera_stream(dev, flip=False, is_parking=False):
+def _launch_camera_stream(dev, flip=False, is_front=False):
     vf_filters = []
     if flip:
         vf_filters.append("hflip")
-    if is_parking and CONFIG.get("front_cam_lines", True):
-        # Парковочные габаритные линии поверх видеопотока
+    if is_front and CONFIG.get("front_cam_lines", True):
         vf_filters.append(
             "drawbox=x=140:y=360:w=520:h=4:color=red@0.85:t=fill,"
             "drawbox=x=180:y=280:w=440:h=3:color=yellow@0.8:t=fill,"
@@ -91,7 +103,7 @@ def _launch_camera_stream(dev, flip=False, is_parking=False):
             "drawbox=x=656:y=200:w=4:h=160:color=yellow@0.8:t=fill"
         )
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
-    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_parking else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
+    osd_title = "ПЕРЕДНИЙ БАМПЕР · КОНТРОЛЬ БОРДЮРА" if is_front else "КАМЕРА ОБГОНА · ЛЕВЫЙ БОРТ"
     cmd = (
         f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed "
         f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
@@ -107,25 +119,17 @@ def switch_mode(new_mode, sub_opt=None):
         STATE["prev_mode"] = STATE["mode"]
         stop_all_active_apps()
         STATE["mode"] = "overtake_cam"
-        _launch_camera_stream(
-            CONFIG.get("overtake_cam_dev", "/dev/video0"),
-            flip=CONFIG.get("overtake_cam_flip", False),
-            is_parking=False
-        )
+        _launch_camera_stream(CONFIG.get("overtake_cam_dev", "/dev/video0"), CONFIG.get("overtake_cam_flip", False), False)
         return
 
-    if new_mode in ("front_cam", "park_cam"):
-        if STATE["mode"] in ("front_cam", "park_cam"):
+    if new_mode == "front_cam":
+        if STATE["mode"] == "front_cam":
             switch_mode(STATE.get("prev_mode", "dash"))
             return
         STATE["prev_mode"] = STATE["mode"]
         stop_all_active_apps()
         STATE["mode"] = "front_cam"
-        _launch_camera_stream(
-            CONFIG.get("front_cam_dev", "/dev/video1"),
-            flip=CONFIG.get("front_cam_flip", False),
-            is_parking=True
-        )
+        _launch_camera_stream(CONFIG.get("front_cam_dev", "/dev/video1"), CONFIG.get("front_cam_flip", False), True)
         return
 
     if new_mode == "dash":
@@ -134,14 +138,14 @@ def switch_mode(new_mode, sub_opt=None):
         return
 
     if new_mode == "navi":
-        open_native_web_app("https://yandex.ru/maps/?mode=navigator", "navi")
-    elif new_mode == "vk_native":
-        open_native_web_app("https://vk.com/video", "web_app")
-    elif new_mode == "movix_native":
+        launch_s8_app_stream("navi", "navi")
+    elif new_mode in ("vk_native", "vk_s8"):
+        launch_s8_app_stream("vk_s8", "s8_stream")
+    elif new_mode in ("movix_native", "movix_s8"):
         if CONFIG.get("iptv_playlist_url"):
             play_native_video(CONFIG["iptv_playlist_url"], "Movix / IPTV Поток")
         else:
-            open_native_web_app("https://movix.ru", "web_app")
+            launch_s8_app_stream("movix_s8", "s8_stream")
     elif new_mode == "aa":
         stop_all_active_apps()
         STATE["mode"] = "aa"

@@ -11,7 +11,9 @@ THEME_COLORS = {
     "tesla": "#38bdf8",
     "hybrid": "#10b981",
     "bmw": "#3b82f6",
-    "synth": "#e879f9"
+    "synth": "#e879f9",
+    "mbux": "#a855f7",
+    "porsche": "#a3e635"
 }
 
 def push_wled_state():
