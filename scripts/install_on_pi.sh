@@ -1,14 +1,14 @@
 #!/bin/bash
 set -e
-echo "=== Установка пакетов для Нативного Видео (mpv + yt-dlp), AirPlay, BT-пульта и Хаба ==="
+echo "=== Установка пакетов для Pro-функций (MPV, yt-dlp, AirPlay, OBD2, Camera, BT) ==="
 sudo apt update
 sudo apt install -y --no-install-recommends \
     chromium python3-websockets python3-flask python3-serial \
     python3-gpiozero python3-lgpio python3-evdev \
-    xdotool wmctrl unclutter adb mpv yt-dlp \
+    xdotool wmctrl unclutter adb mpv yt-dlp v4l-utils \
     uxplay gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav
 
-sudo usermod -aG input,bluetooth,video,audio pi
+sudo usermod -aG input,bluetooth,video,audio,dialout pi
 
 mkdir -p ~/.config/openbox
 cat << 'AUTO' > ~/.config/openbox/autostart

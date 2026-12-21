@@ -85,8 +85,8 @@ class SmartTvRemoteHandler:
             self.action_cb("vol_down")
             return
 
-        # Режим 1: Нативный видеоплеер (mpv)
-        if mode == "player":
+        # Режим 1: Нативный видеоплеер (mpv) или Камера
+        if mode in ("player", "rear_cam"):
             if code in (ecodes.KEY_ENTER, ecodes.KEY_OK, ecodes.KEY_SELECT, ecodes.KEY_PLAYPAUSE):
                 mpv_cmd(["cycle", "pause"])
             elif code == ecodes.KEY_RIGHT:

@@ -1,4 +1,5 @@
 import asyncio
+import datetime
 import json
 import os
 import re
@@ -27,16 +28,23 @@ DEFAULT_CONFIG = {
     "aa_mode": "usb",
     "aa_wifi_ip": "192.168.43.1",
     "master_volume": 85,
+    "ducking_volume": 30,
     "airplay_name": "Toyota Noah",
     "auto_launch_aa": False,
     "wled_ip": "192.168.43.50",
     "wled_on": True,
-    "wled_bri": 180,
+    "wled_bri_day": 200,
+    "wled_bri_night": 55,
     "wled_color": "#f5b82e",
     "wled_preset": 1,
+    "auto_night_mode": True,
+    "night_start": "20:00",
+    "night_end": "07:00",
     "acc_shutdown_delay": 10,
     "iptv_playlist_url": "",
-    "last_video_url": ""
+    "last_video_url": "",
+    "camera_dev": "/dev/video0",
+    "obd_port": "/dev/rfcomm0"
 }
 
 def load_config():
@@ -59,15 +67,18 @@ def save_config(cfg):
 CONFIG = load_config()
 
 STATE = {
-    "mode": "dash",        # dash | navi | aa | player | web_app | airplay
+    "mode": "dash",        # dash | navi | aa | player | web_app | airplay | rear_cam
+    "prev_mode": "dash",
     "cursor_idx": 0,
+    "is_night": False,
+    "cpu_temp": 45,
     "s8_connected": False,
     "s8_ip": "",
     "bt_remote": False,
     "last_key": "Нажмите кнопку на пульте...",
     "media": {"title": "Нет активного трека", "artist": "Откройте Яндекс Музыку", "isPlaying": False},
     "telemetry": {"batteryPercent": 0, "batteryTempC": 0.0, "volumePercent": 0},
-    "obd": {"hv_soc": 64, "hv_volt": 205.2, "ice_temp": 82, "inv_temp": 39, "aux_volt": 14.1},
+    "obd": {"connected": False, "hv_soc": 64, "hv_volt": 205.2, "ice_temp": 82, "inv_temp": 39, "aux_volt": 14.1},
     "bt_devices": [],
     "bt_scanning": False,
     "usb_devices": [],
@@ -90,18 +101,15 @@ def get_chromium_bin():
     return "chromium"
 
 def stop_all_active_apps():
-    # Закрываем только поверх открытые окна (mpv, autoapp, uxplay и доп. окна chromium-app)
     os.system("pkill -f mpv >/dev/null 2>&1 || true")
     os.system("pkill -f uxplay >/dev/null 2>&1 || true")
     os.system("pkill -f autoapp >/dev/null 2>&1 || true")
-    # Убиваем процессы chromium, запущенные с нашим профилем приложения
-    os.system("pkill -f 'user-data-dir=/tmp/carhub_app_profile' >/dev/null 2>&1 || true")
+    os.system("pkill -f 'browser_profile' >/dev/null 2>&1 || true")
 
 def open_native_web_app(url, mode_name):
     stop_all_active_apps()
     STATE["mode"] = mode_name
     browser = get_chromium_bin()
-    # Запускаем нативное полноэкранное окно Chromium поверх дашборда с отдельным профилем
     profile_dir = os.path.expanduser("~/car_hub/browser_profile")
     os.makedirs(profile_dir, exist_ok=True)
     cmd = (
@@ -147,25 +155,30 @@ def play_native_video(url, title="Видеопоток"):
     os.system(cmd)
 
 def switch_mode(new_mode, sub_opt=None):
+    if new_mode == "rear_cam":
+        if STATE["mode"] != "rear_cam":
+            STATE["prev_mode"] = STATE["mode"]
+        stop_all_active_apps()
+        STATE["mode"] = "rear_cam"
+        cam = CONFIG.get("camera_dev", "/dev/video0")
+        # Запуск камеры с низкой задержкой
+        os.system(f"DISPLAY=:0 mpv --fs --ontop --no-border --profile=low-latency --untimed av://v4l2:{cam} >/dev/null 2>&1 &")
+        return
+
     if new_mode == "dash":
         stop_all_active_apps()
         STATE["mode"] = "dash"
         return
 
     if new_mode == "navi":
-        # Нативная Яндекс Навигация на самой Pi 3
         open_native_web_app("https://yandex.ru/maps/?mode=navigator", "navi")
-
     elif new_mode == "vk_native":
-        # Нативный полноэкранный VK Видео прямо на Pi 3
         open_native_web_app("https://vk.com/video", "web_app")
-
     elif new_mode == "movix_native":
         if CONFIG.get("iptv_playlist_url"):
             play_native_video(CONFIG["iptv_playlist_url"], "Movix / IPTV Поток")
         else:
             open_native_web_app("https://movix.ru", "web_app")
-
     elif new_mode == "aa":
         stop_all_active_apps()
         STATE["mode"] = "aa"
@@ -175,7 +188,6 @@ def switch_mode(new_mode, sub_opt=None):
             os.system(f"DISPLAY=:0 autoapp --wifi {ip} >/dev/null 2>&1 &")
         else:
             os.system("DISPLAY=:0 autoapp >/dev/null 2>&1 &")
-
     elif new_mode == "airplay":
         stop_all_active_apps()
         STATE["mode"] = "airplay"
@@ -192,9 +204,10 @@ def push_wled_state():
         r, g, b = int(hex_c[0:2], 16), int(hex_c[2:4], 16), int(hex_c[4:6], 16)
     except Exception:
         r, g, b = 245, 184, 46
+    bri = CONFIG.get("wled_bri_night", 55) if STATE["is_night"] else CONFIG.get("wled_bri_day", 200)
     payload = {
         "on": bool(CONFIG.get("wled_on", True)),
-        "bri": int(CONFIG.get("wled_bri", 180)),
+        "bri": int(bri),
         "seg": [{"col": [[r, g, b]]}]
     }
     def _send():
@@ -231,6 +244,18 @@ def push_wled_preset(ps):
             STATE["wled_status"] = "Нет связи"
     threading.Thread(target=_send, daemon=True).start()
 
+def trigger_alice_with_ducking():
+    orig_vol = CONFIG.get("master_volume", 85)
+    duck_vol = CONFIG.get("ducking_volume", 30)
+    def _duck():
+        # Снижаем громкость
+        os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {duck_vol}% >/dev/null 2>&1 &")
+        send_to_s8({"type": "command", "action": "TRIGGER_ALICE"})
+        # Ждем окончания фразы (примерно 7 сек) и возвращаем громкость
+        time.sleep(7)
+        os.system(f"pactl set-sink-volume @DEFAULT_SINK@ {orig_vol}% >/dev/null 2>&1 &")
+    threading.Thread(target=_duck, daemon=True).start()
+
 def send_to_s8(payload_dict):
     global s8_ws, s8_loop
     if s8_ws and s8_loop:
@@ -254,7 +279,77 @@ def handle_system_action(act):
         elif idx == 2: switch_mode("airplay")
         elif idx == 3: switch_mode("vk_native")
         elif idx == 4: switch_mode("movix_native")
-        elif idx == 5: switch_mode("aa", "wifi")
+        elif idx == 5: switch_mode("rear_cam")
+
+# --- Фоновый мониторинг CPU Pi 3, режима День/Ночь и OBD2 ---
+def environment_worker():
+    last_night = None
+    while True:
+        # 1. Температура процессора Pi 3
+        try:
+            with open("/sys/class/thermal/thermal_zone0/temp", "r") as f:
+                STATE["cpu_temp"] = round(int(f.read().strip()) / 1000.0)
+        except Exception:
+            pass
+        
+        # 2. Автоматический режим День / Ночь по расписанию
+        if CONFIG.get("auto_night_mode", True):
+            try:
+                now_t = datetime.datetime.now().strftime("%H:%M")
+                ns = CONFIG.get("night_start", "20:00")
+                ne = CONFIG.get("night_end", "07:00")
+                # Логика сравнения времени
+                is_n = (now_t >= ns or now_t < ne) if ns > ne else (ns <= now_t < ne)
+                
+                if STATE["is_night"] != is_n:
+                    STATE["is_night"] = is_n
+                    push_wled_state()
+            except Exception:
+                pass
+        time.sleep(10)
+
+def obd_worker():
+    try:
+        import serial
+    except ImportError:
+        return
+    
+    while True:
+        port = CONFIG.get("obd_port", "/dev/rfcomm0")
+        if not os.path.exists(port):
+            STATE["obd"]["connected"] = False
+            time.sleep(5)
+            continue
+        
+        try:
+            with serial.Serial(port, 38400, timeout=1.5) as ser:
+                ser.write(b"ATZ\r")
+                time.sleep(0.5)
+                ser.write(b"ATE0\r")
+                time.sleep(0.3)
+                STATE["obd"]["connected"] = True
+                
+                while True:
+                    # Чтение напряжения бортсети (ATRV)
+                    ser.write(b"ATRV\r")
+                    time.sleep(0.3)
+                    resp = ser.read(ser.in_waiting or 32).decode(errors="ignore")
+                    m = re.search(r"(\d+\.\d+)V", resp)
+                    if m:
+                        STATE["obd"]["aux_volt"] = float(m.group(1))
+                    
+                    # Чтение температуры ОЖ (0105)
+                    ser.write(b"0105\r")
+                    time.sleep(0.3)
+                    resp_t = ser.read(ser.in_waiting or 32).decode(errors="ignore").replace(" ", "")
+                    mt = re.search(r"4105([0-9A-Fa-f]{2})", resp_t)
+                    if mt:
+                        STATE["obd"]["ice_temp"] = int(mt.group(1), 16) - 40
+                    
+                    time.sleep(3)
+        except Exception:
+            STATE["obd"]["connected"] = False
+            time.sleep(5)
 
 def refresh_usb_devices():
     devs = []
@@ -388,13 +483,14 @@ def gpio_worker():
         rotor = RotaryEncoder(17, 18, max_steps=0)
         btn = Button(27, pull_up=True, bounce_time=0.05, hold_time=1.2)
         acc = Button(26, pull_up=True, bounce_time=0.2)
+        rev_gear = Button(23, pull_up=True, bounce_time=0.1)  # Задний ход (R)
 
         def on_rotate():
             steps = rotor.steps
             rotor.steps = 0
             if STATE["mode"] == "aa":
                 os.system(f"DISPLAY=:0 xdotool key {'2' if steps > 0 else '1'} >/dev/null 2>&1 &")
-            elif STATE["mode"] == "player":
+            elif STATE["mode"] in ("player", "rear_cam"):
                 mpv_cmd(["seek", 15 if steps > 0 else -15])
             elif STATE["mode"] == "dash":
                 STATE["cursor_idx"] = (STATE["cursor_idx"] + (1 if steps > 0 else -1)) % 6
@@ -402,7 +498,7 @@ def gpio_worker():
         def on_click():
             if STATE["mode"] == "aa":
                 os.system("DISPLAY=:0 xdotool key Return >/dev/null 2>&1 &")
-            elif STATE["mode"] == "player":
+            elif STATE["mode"] in ("player", "rear_cam"):
                 mpv_cmd(["cycle", "pause"])
             elif STATE["mode"] == "dash":
                 handle_system_action(f"activate_tile_{STATE['cursor_idx']}")
@@ -416,10 +512,19 @@ def gpio_worker():
             if not acc.is_pressed:
                 os.system("sudo shutdown -h now")
 
+        def on_reverse_on():
+            switch_mode("rear_cam")
+
+        def on_reverse_off():
+            if STATE["mode"] == "rear_cam":
+                switch_mode(STATE.get("prev_mode", "dash"))
+
         rotor.when_rotated = on_rotate
         btn.when_released = on_click
         btn.when_held = on_hold
         acc.when_released = on_acc_off
+        rev_gear.when_pressed = on_reverse_on
+        rev_gear.when_released = on_reverse_off
         
         while True: time.sleep(1)
     except Exception as e:
@@ -436,7 +541,7 @@ def api_state():
 @app.route("/api/mode/<mode_name>", methods=["POST", "GET"])
 def api_mode(mode_name):
     sub = request.args.get("sub")
-    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay"):
+    if mode_name in ("dash", "aa", "navi", "vk_native", "movix_native", "player", "airplay", "rear_cam"):
         switch_mode(mode_name, sub)
         return jsonify({"ok": True, "mode": mode_name})
     return jsonify({"ok": False}), 400
@@ -461,7 +566,10 @@ def api_player_ctrl(cmd):
 
 @app.route("/api/media/<cmd>", methods=["POST", "GET"])
 def api_media(cmd):
-    mapping = {"playpause": "PLAY_PAUSE", "next": "NEXT", "prev": "PREVIOUS", "like": "LIKE", "alice": "TRIGGER_ALICE"}
+    if cmd == "alice":
+        trigger_alice_with_ducking()
+        return jsonify({"ok": True})
+    mapping = {"playpause": "PLAY_PAUSE", "next": "NEXT", "prev": "PREVIOUS", "like": "LIKE"}
     if cmd in mapping:
         send_to_s8({"type": "command", "action": mapping[cmd]})
         return jsonify({"ok": True})
@@ -588,6 +696,8 @@ if __name__ == "__main__":
     refresh_usb_devices()
     refresh_bt_devices()
     refresh_wifi_async()
+    threading.Thread(target=environment_worker, daemon=True).start()
+    threading.Thread(target=obd_worker, daemon=True).start()
     threading.Thread(target=pi_beacon_worker, daemon=True).start()
     threading.Thread(target=udp_discovery_worker, daemon=True).start()
     threading.Thread(target=start_async_loop, daemon=True).start()
