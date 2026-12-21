@@ -31,27 +31,41 @@ def stop_all_active_apps():
     os.system("pkill -f uxplay >/dev/null 2>&1 || true")
     os.system("pkill -f autoapp >/dev/null 2>&1 || true")
 
-def _ensure_s8_adb():
+def _get_s8_adb_target():
     ip = STATE.get("s8_ip") or CONFIG.get("aa_wifi_ip")
+    out = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
+    lines = [l.split()[0] for l in out.splitlines()[1:] if "	device" in l]
     if ip:
-        out = subprocess.run(["adb", "devices"], capture_output=True, text=True).stdout
-        if ip not in out and "device\n" not in out:
-            subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for dev in lines:
+            if dev.startswith(ip):
+                return f"-s {dev}"
+        if lines:
+            subprocess.run(["adb", "-s", lines[0], "tcpip", "5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["adb", "connect", f"{ip}:5555"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return f"-s {ip}:5555"
+    return f"-s {lines[0]}" if lines else ""
+
+def _ensure_s8_adb():
+    _get_s8_adb_target()
 
 def s8_touch_event(action, x=400, y=240, x2=400, y2=240):
-    _ensure_s8_adb()
-    if action == "tap":
-        os.system(f"adb shell input tap {int(x)} {int(y)} >/dev/null 2>&1 &")
+    target = _get_s8_adb_target()
+    sx = int(float(x) * 1480 / 800)
+    sy = int(float(y) * 720 / 480)
+    sx2 = int(float(x2) * 1480 / 800)
+    sy2 = int(float(y2) * 720 / 480)
+    if action in ("tap", "click"):
+        os.system(f"adb {target} shell input tap {sx} {sy} >/dev/null 2>&1 &")
     elif action == "swipe":
-        os.system(f"adb shell input swipe {int(x)} {int(y)} {int(x2)} {int(y2)} 220 >/dev/null 2>&1 &")
+        os.system(f"adb {target} shell input swipe {sx} {sy} {sx2} {sy2} 200 >/dev/null 2>&1 &")
     elif action == "zoom_in":
-        os.system("adb shell input keyevent 168 >/dev/null 2>&1 &") # Volume Up often mapped to zoom in maps
+        os.system(f"adb {target} shell input keyevent 168 >/dev/null 2>&1 &")
     elif action == "zoom_out":
-        os.system("adb shell input keyevent 169 >/dev/null 2>&1 &")
+        os.system(f"adb {target} shell input keyevent 169 >/dev/null 2>&1 &")
     elif action == "back":
-        os.system("adb shell input keyevent 4 >/dev/null 2>&1 &")
+        os.system(f"adb {target} shell input keyevent 4 >/dev/null 2>&1 &")
     elif action == "home":
-        os.system("adb shell input keyevent 3 >/dev/null 2>&1 &")
+        os.system(f"adb {target} shell input keyevent 3 >/dev/null 2>&1 &")
 
 def _pin_window_to_dock_area():
     # Оставляем слева 66px для постоянного док-бара Teyes/CarPlay
