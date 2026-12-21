@@ -83,7 +83,8 @@ s8_loop = None
 VIDEO_APPS = {
     "vk": ["com.vk.vkvideo", "com.vkontakte.android"],
     "movix": ["ru.ertelecom.tv", "ru.domru.tv"],
-    "youtube": ["com.google.android.youtube"]
+    "youtube": ["com.google.android.youtube"],
+    "navi": ["ru.yandex.yandexnavi", "ru.yandex.yandexmaps"]
 }
 
 def push_wled_state():
@@ -187,10 +188,11 @@ def handle_system_action(act):
         save_config(CONFIG)
     elif act.startswith("activate_tile_"):
         idx = int(act.split("_")[-1])
-        mapping = ["aa_usb", "aa_wifi", "airplay", "vid_vk", "vid_movix", "vid_yt"]
+        mapping = ["navi", "aa_usb", "airplay", "vid_vk", "vid_movix", "vid_yt"]
         if 0 <= idx < len(mapping):
             target = mapping[idx]
-            if target == "aa_usb": switch_mode("aa", "usb")
+            if target == "navi": launch_video_on_s8("navi")
+            elif target == "aa_usb": switch_mode("aa", "usb")
             elif target == "aa_wifi": switch_mode("aa", "wifi")
             elif target == "airplay": switch_mode("airplay")
             elif target == "vid_vk": launch_video_on_s8("vk")
