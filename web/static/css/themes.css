@@ -1,127 +1,36 @@
-/* 1. Toyota Amber */
-:root, [data-theme="amber"] {
-  --bg: radial-gradient(circle at 80% 0%, #241806 0%, #07080c 65%);
-  --header-bg: rgba(13, 15, 23, 0.94);
-  --card-bg: linear-gradient(145deg, rgba(26, 29, 42, 0.95) 0%, rgba(12, 14, 21, 0.98) 100%);
-  --panel-bg: rgba(16, 19, 28, 0.95);
-  --border: #2b3147;
-  --accent: #f5b82e;
-  --accent-fg: #07080c;
-  --accent-glow: rgba(245, 184, 46, 0.34);
-  --tag-bg: rgba(245, 184, 46, 0.16);
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --radius: 16px;
+/* 1. Obsidian Carbon */
+:root, [data-theme="obsidian"] {
+  --bg: #090b10; --surface: #121620; --surface-2: #181d2a; --border: #252c3d;
+  --accent: #38bdf8; --accent-fg: #061018; --accent-soft: rgba(56, 189, 248, 0.16);
+  --text: #f8fafc; --muted: #94a3b8; --good: #22c55e; --warn: #f59e0b;
 }
-
-/* 2. Lexus F-Sport */
-[data-theme="lexus"] {
-  --bg: radial-gradient(circle at 85% 10%, #2e0914 0%, #08080a 65%);
-  --header-bg: #101014;
-  --card-bg: linear-gradient(135deg, #1d1d24 0%, #0c0c0f 100%);
-  --panel-bg: #121216;
-  --border: #3a3a45;
-  --accent: #f43f5e;
-  --accent-fg: #ffffff;
-  --accent-glow: rgba(244, 63, 94, 0.42);
-  --tag-bg: rgba(244, 63, 94, 0.2);
-  --text: #ffffff;
-  --muted: #a1a1aa;
-  --radius: 6px;
+/* 2. Nordic Daylight */
+[data-theme="nordic"] {
+  --bg: #eef2f6; --surface: #ffffff; --surface-2: #e2e8f0; --border: #cbd5e1;
+  --accent: #0284c7; --accent-fg: #ffffff; --accent-soft: rgba(2, 132, 199, 0.12);
+  --text: #0f172a; --muted: #475569; --good: #16a34a; --warn: #d97706;
 }
-
-/* 3. Tesla Cyber OS */
-[data-theme="tesla"] {
-  --bg: radial-gradient(circle at 20% 0%, #0d2b45 0%, #070b12 72%);
-  --header-bg: rgba(13, 21, 34, 0.92);
-  --card-bg: linear-gradient(160deg, rgba(22, 35, 54, 0.92) 0%, rgba(12, 19, 31, 0.96) 100%);
-  --panel-bg: rgba(15, 24, 38, 0.94);
-  --border: #203854;
-  --accent: #38bdf8;
-  --accent-fg: #041019;
-  --accent-glow: rgba(56, 189, 248, 0.38);
-  --tag-bg: rgba(56, 189, 248, 0.18);
-  --text: #f0f9ff;
-  --muted: #7dd3fc;
-  --radius: 20px;
+/* 3. Emerald Hybrid */
+[data-theme="emerald"] {
+  --bg: #050f0d; --surface: #0b1f1b; --surface-2: #112b26; --border: #1d443c;
+  --accent: #10b981; --accent-fg: #03140e; --accent-soft: rgba(16, 185, 129, 0.18);
+  --text: #ecfdf5; --muted: #6ee7b7; --good: #34d399; --warn: #fbbf24;
 }
-
-/* 4. Toyota Hybrid ECO */
-[data-theme="hybrid"] {
-  --bg: radial-gradient(circle at 15% 15%, #07332b 0%, #030c0b 68%);
-  --header-bg: #071916;
-  --card-bg: linear-gradient(145deg, #0e302a 0%, #061613 100%);
-  --panel-bg: #081f1b;
-  --border: #184d44;
-  --accent: #10b981;
-  --accent-fg: #02120d;
-  --accent-glow: rgba(16, 185, 129, 0.38);
-  --tag-bg: rgba(16, 185, 129, 0.2);
-  --text: #ecfdf5;
-  --muted: #6ee7b7;
-  --radius: 16px;
+/* 4. Toyota Amber */
+[data-theme="amber"] {
+  --bg: #0a0806; --surface: #16120e; --surface-2: #211b14; --border: #382d20;
+  --accent: #f59e0b; --accent-fg: #0a0806; --accent-soft: rgba(245, 158, 11, 0.18);
+  --text: #fffbeb; --muted: #fcd34d; --good: #22c55e; --warn: #ef4444;
 }
-
-/* 5. BMW M-Sport */
-[data-theme="bmw"] {
-  --bg: radial-gradient(circle at 85% 15%, #0e224d 0%, #050811 65%);
-  --header-bg: #091124;
-  --card-bg: linear-gradient(145deg, #111f40 0%, #080f20 100%);
-  --panel-bg: #0b152b;
-  --border: #203769;
-  --accent: #3b82f6;
-  --accent-fg: #ffffff;
-  --accent-glow: rgba(59, 130, 246, 0.42);
-  --tag-bg: rgba(59, 130, 246, 0.22);
-  --text: #eff6ff;
-  --muted: #93c5fd;
-  --radius: 12px;
+/* 5. Violet Lounge */
+[data-theme="violet"] {
+  --bg: #0b0714; --surface: #150e26; --surface-2: #1f1538; --border: #362461;
+  --accent: #a855f7; --accent-fg: #ffffff; --accent-soft: rgba(168, 85, 247, 0.18);
+  --text: #faf5ff; --muted: #c084fc; --good: #22c55e; --warn: #f59e0b;
 }
-
-/* 6. Cyber Neon / Synthwave */
-[data-theme="synth"] {
-  --bg: radial-gradient(circle at 50% 0%, #2d0f4d 0%, #0b0514 72%);
-  --header-bg: #140924;
-  --card-bg: linear-gradient(145deg, #220f3d 0%, #10071f 100%);
-  --panel-bg: #160a29;
-  --border: #432175;
-  --accent: #e879f9;
-  --accent-fg: #120422;
-  --accent-glow: rgba(232, 121, 249, 0.42);
-  --tag-bg: rgba(232, 121, 249, 0.2);
-  --text: #fdf4ff;
-  --muted: #d8b4fe;
-  --radius: 14px;
-}
-
-/* 7. Mercedes MBUX Lounge */
-[data-theme="mbux"] {
-  --bg: radial-gradient(circle at 30% 10%, #230c3d 0%, #07060f 70%);
-  --header-bg: rgba(15, 11, 28, 0.94);
-  --card-bg: linear-gradient(150deg, #1d1436 0%, #0c091a 100%);
-  --panel-bg: #130d24;
-  --border: #332259;
-  --accent: #a855f7;
-  --accent-fg: #ffffff;
-  --accent-glow: rgba(168, 85, 247, 0.42);
-  --tag-bg: rgba(168, 85, 247, 0.2);
-  --text: #faf5ff;
-  --muted: #c084fc;
-  --radius: 18px;
-}
-
-/* 8. Porsche GT Track */
-[data-theme="porsche"] {
-  --bg: radial-gradient(circle at 75% 15%, #1b240b 0%, #090a09 68%);
-  --header-bg: #111310;
-  --card-bg: linear-gradient(145deg, #191c17 0%, #0d0f0c 100%);
-  --panel-bg: #131611;
-  --border: #2e3628;
-  --accent: #a3e635;
-  --accent-fg: #090d04;
-  --accent-glow: rgba(163, 230, 53, 0.36);
-  --tag-bg: rgba(163, 230, 53, 0.16);
-  --text: #f7fee7;
-  --muted: #bef264;
-  --radius: 10px;
+/* 6. Titanium Sport */
+[data-theme="titanium"] {
+  --bg: #0c0d0f; --surface: #16181c; --surface-2: #202329; --border: #32363f;
+  --accent: #f43f5e; --accent-fg: #ffffff; --accent-soft: rgba(244, 63, 94, 0.18);
+  --text: #f4f4f5; --muted: #a1a1aa; --good: #22c55e; --warn: #f59e0b;
 }

@@ -76,7 +76,7 @@ def _pin_window_to_dock_area():
         time.sleep(0.5)
         # Убираем максимизацию и ставим жесткие координаты
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -b remove,maximized_vert,maximized_horz >/dev/null 2>&1 || true")
-        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,66,0,734,480 >/dev/null 2>&1 || true")
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,12,52,456,366 >/dev/null 2>&1 || true")
 
 def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     stop_all_active_apps()
@@ -93,7 +93,7 @@ def launch_s8_app_stream(app_key, mode_name="s8_stream"):
     fps = CONFIG.get("video_fps", 30)
     cmd = (
         f"DISPLAY=:0 scrcpy --window-title='CarLinkS8' --window-borderless --always-on-top "
-        f"--window-x=66 --window-y=0 --window-width=734 --window-height=480 "
+        f"--window-x=12 --window-y=52 --window-width=456 --window-height=366 "
         f"--turn-screen-off --stay-awake --max-size={max_sz} --video-bit-rate=4M --max-fps={fps} "
         f">/tmp/scrcpy_carhub.log 2>&1 &"
     )
@@ -126,7 +126,7 @@ def play_native_video(url, title="Видеопоток", pause_s8_cb=None):
     max_h = "480" if CONFIG.get("video_res") == "800x480" else "720"
     ytdl_fmt = f"bestvideo[height<={max_h}]+bestaudio/best[height<={max_h}]/best"
     cmd = (
-        f"DISPLAY=:0 mpv --no-border --ontop --geometry=734x480+66+0 "
+        f"DISPLAY=:0 mpv --no-border --ontop --geometry=456x366+12+52 "
         f"--ytdl-format='{ytdl_fmt}' --input-ipc-server={MPV_IPC} "
         f"--cache=yes --demuxer-max-bytes=32M '{url}' >/tmp/mpv_carhub.log 2>&1 &"
     )
@@ -145,7 +145,7 @@ def _launch_camera_stream(dev, flip=False, is_front=False):
     vf_arg = f"--vf='{','.join(vf_filters)}'" if vf_filters else ""
     osd_title = "ПЕРЕДНИЙ БАМПЕР" if is_front else "КАМЕРА ОБГОНА"
     cmd = (
-        f"DISPLAY=:0 mpv --no-border --ontop --geometry=734x480+66+0 --profile=low-latency --untimed "
+        f"DISPLAY=:0 mpv --no-border --ontop --geometry=456x366+12+52 --profile=low-latency --untimed "
         f"--osd-level=1 --osd-msg1='{osd_title}' --osd-font-size=24 --osd-color='#F5B82E' "
         f"{vf_arg} av://v4l2:{dev} >/dev/null 2>&1 &"
     )
@@ -209,4 +209,4 @@ def toggle_fullscreen_dock():
     if STATE["s8_fullscreen"]:
         os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,0,0,800,480 >/dev/null 2>&1 &")
     else:
-        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,66,0,734,480 >/dev/null 2>&1 &")
+        os.system("DISPLAY=:0 wmctrl -r 'CarLinkS8' -e 0,12,52,456,366 >/dev/null 2>&1 &")
